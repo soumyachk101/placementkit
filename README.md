@@ -317,6 +317,10 @@ All 19 zero-dependency CLI helpers install beside the skill and run via `node <s
 
 Run `npx placementkit doctor` to check what is installed on your machine.
 
+## Contact
+
+Questions, bug reports, or feedback: [contact@soumyachakraborty.dev](mailto:contact@soumyachakraborty.dev) or [GitHub Issues](https://github.com/soumyachk101/placementkit/issues).
+
 ## License
 
-MIT © [Soumya Chakraborty](https://github.com/soumyachk101)
+MIT © [Soumya Chakraborty](https://github.com/soumyachk101) · [contact@soumyachakraborty.dev](mailto:contact@soumyachakraborty.dev)
