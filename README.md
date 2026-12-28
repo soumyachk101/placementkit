@@ -1,144 +1,233 @@
+<div align="center">
+
 # placementkit
 
-Your AI agent, running your internship and job search.
+**Run your internship and job search from your AI coding agent.**
 
-placementkit is a skill, plugin, local Node.js toolkit, and stdio MCP server for AI coding agents. Install it once, build your profile, and your agent runs the repetitive parts of applying: searching boards, deduplicating and ranking postings, tailoring your CV and cover letter, prepping interviews, tracking outcomes, syncing status updates safely, benchmarking pay, and mapping skill gaps.
+Zero-dependency skill suite, CLI toolkit, and stdio MCP server for students and new grads.<br>
+Works with Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, and 27 more agents.
 
-Built for students and new grads. Exam weeks, permit hour caps, stipend filters, remote-only searches, hackathon wins, and 1-page or 2-page CVs — it gets it.
+[![npm version](https://img.shields.io/npm/v/placementkit?style=flat-square&color=1e40af)](https://www.npmjs.com/package/placementkit)
+[![CI](https://img.shields.io/github/actions/workflow/status/soumyachk101/placementkit/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/soumyachk101/placementkit/actions/workflows/ci.yml)
+[![Node.js >=18](https://img.shields.io/badge/node-%3E%3D18-16a34a?style=flat-square)](https://nodejs.org/)
+[![Dependencies: 0](https://img.shields.io/badge/dependencies-0-0f172a?style=flat-square)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-475569?style=flat-square)](./LICENSE)
+
+[Quick start](#quick-start) · [Workflow](#workflow) · [Internship Finder](#internship-finder) · [Field kits](#field-kits-and-modular-skills) · [Workspace](#workspace-and-starter-folders) · [CLI](#cli-commands) · [MCP setup](#mcp-server-setup) · [Tools](#tools)
+
+</div>
+
+---
+
+| Kits | Modular skills | Agent targets | MCP tools | CLI helpers | Runtime deps |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **3** | **11** | **33** | **23** | **19** | **0** |
+
+> [!NOTE]
+> **New in v1.0.1:** Public, auth-free **Internship Finder** (Greenhouse, Lever, Ashby, Remotive, Arbeitnow) with student scam/fee screening and exam-window/batch conflict checks, plus documented starter folders (`cv/`, `cover-letters/`, `documents/`, `company-research/`, `upskill/`, `internships/`, `email-sync/`) with schema-matched `*.example.*` templates.
+
+## Why students use placementkit
+
+Applying takes hours of repetitive filtering, checking, and rewriting. `placementkit` handles the mechanical steps while keeping every claim grounded in your real record and keeping every outbound send under your control.
+
+- **Built around student constraints:** graduation batch filters, exam-window overlap warnings, stipend floors, duration ranges, PPO checks, permit timing limits, and 1-page or 2-page CVs.
+- **Safety before evaluation:** postings, fetched pages, ATS payloads, and emails are treated as untrusted data. `posting-guard.js` strips hidden HTML and flags prompt injection; `internship-guard.js` flags registration fees, deposits, certificate-only roles, and messaging-only links.
+- **Zero lock-in, zero dependencies:** plain Node.js 18+ CommonJS scripts with no API keys, no external runtime packages, and no vendor-specific plugins required.
+- **Local-first privacy:** personal files, trackers, and salary datasets stay inside `job-search/` on your machine and stay ignored by Git.
 
 ## Quick start
+
+Open the interactive picker in any terminal:
 
 ```bash
 npx placementkit
 ```
 
-In a terminal, that opens an interactive picker to choose a field kit, `full`, or any individual `pk-*` skill, pick one or more of the 33 built-in agent targets (type `?` to list all or `/word` to search), choose `project` or `global` scope, preview exact paths, and confirm before anything is written. In a pipe or non-interactive shell, `npx placementkit` prints help without touching disk.
+Choose a field kit, `full`, or any `pk-*` skill, pick one or more of the 33 built-in agents (type `?` to list all or `/word` to search), choose `project` or `global` scope, preview exact paths, and confirm before anything writes. In a non-interactive pipe, `npx placementkit` prints help without touching disk.
 
-To install the complete bundle (main skill, references, subagent briefs, CLI tools, starter templates, MCP server, and plugin manifest) into detected Claude Code, Codex, and OpenCode folders and scaffold `job-search/` in one step:
+Install the full bundle (main skill, references, subagent briefs, CLI helpers, templates, MCP server, and plugin manifest) into detected Claude Code, Codex, and OpenCode folders and scaffold `job-search/`:
 
 ```bash
 npx placementkit install
 ```
 
-Or preview and add a modular field kit to the current project:
+Or preview and add a single kit into the current project:
 
 ```bash
 npx placementkit add discover --agent codex,cursor --dry-run
 npx placementkit add discover --agent codex,cursor --yes
 ```
 
-Installing into a project scaffolds `job-search/` without overwriting existing files:
+Scan public ATS boards for paid, remote internships:
 
-```
-job-search/
-  profile.md                    <- your record: stack, proof, auth, languages, targets, internship prefs
-  search-queries.md             <- plain-term CLI queries + site: fallback queries
-  watchlist.json                <- public ATS boards & feeds watchlist (all disabled by default)
-  applications.csv              <- canonical 14-column tracker (read by tools)
-  applications.md               <- quick markdown summary table
-  seen-jobs.json                <- deduplicated scrape & rank history (created on search)
-  email-sync-state.json         <- optional email sync checkpoint (processed IDs only)
-  pipeline-sync-state.json      <- optional external tracker sync checkpoint
-  salary-data.json              <- optional private compensation benchmarks (BYO)
-  portals/                      <- optional user-added local portal CLIs
-  templates/
-    cv/                         <- optional custom CV templates
-    cover-letters/              <- optional custom cover letter templates
-  cv/                           <- tailored CV sources (starter main.tex) & compiled PDFs
-  cover-letters/                <- tailored cover letter sources (starter cover.tex) & compiled PDFs
-  company-research/             <- 30-day cached company research notes
-  internships/                  <- saved internship search notes or manual snapshots
-  email-sync/                   <- optional exported inbox JSON snapshots for email-sync.js
-  reports/                      <- offline HTML dashboards & internship-digest.md
-  upskill/                      <- saved skill-gap & learning-plan reports
-  documents/
-    README.md                   <- folder layout & subfolder naming rules
-    cv/                         <- master resumes / exports
-    linkedin/                   <- LinkedIn exports
-    diplomas/                   <- transcripts, degrees, certificates
-    references/                 <- reference letters
-    projects/                   <- project notes & write-ups
-    postings/                   <- saved posting copies
-    applications/               <- archived postings, submitted drafts, prep, outcome.md
+```bash
+npx placementkit internships --provider greenhouse --slug example-company --remote --paid --batch 2027 --digest
 ```
 
-The repository root also includes matching starter directories (`cv/`, `cover-letters/`, `documents/{cv,linkedin,diplomas,references,projects,postings,applications}/`, `company-research/`, `upskill/`, `internships/`, `email-sync/`), each documented with a `README.md` and schema-matched `*.example.*` templates while `.gitignore` keeps any real personal files private.
+### Talk to your agent
 
-Talk to your agent to start or jump straight into any stage:
+| Stage | Prompt |
+| --- | --- |
+| Setup | `Set up my profile from job-search/documents/` |
+| Internships | `Scan my enabled watchlist boards for paid remote 2027-batch internships from the last 14 days.` |
+| Portal search | `Find remote full-stack internships posted in the last 14 days and deduplicate against seen-jobs.json.` |
+| Rank | `Rank my scraped roles and show the shortlist with eligibility checks.` |
+| Apply | `Tailor my CV and cover letter honestly for this posting: <link>` |
+| Interview | `Prep me for tomorrow's technical interview at Acme.` |
+| Follow-up | `Draft follow-ups for applications quiet for 10+ days.` |
+| Upskill | `Build my upskill plan from my tracked jobs.` |
 
-> Set up my profile from `job-search/documents/`
+## Workflow
 
-> Find remote full-stack internships posted in the last 14 days
+Every stage reads only the files it needs and hands off cleanly to the next stage.
 
-> Rank my scraped jobs and show the shortlist
+```mermaid
+flowchart LR
+  A["1. Setup\nprofile.md & documents/"] --> B["2. Discover\nPortals + Public ATS"]
+  B --> C["3. Guard\nposting-guard + internship-guard"]
+  C --> D["4. Rank\nGates + 30/25/15/30 rubric"]
+  D --> E["5. Apply\nGrounded CV, cover letter, PDF checks"]
+  E --> F["6. Interview\nStage packs & mock rounds"]
+  F --> G["7. Track & Sync\nOutcomes, email/board sync, HTML report"]
+  G --> H["8. Upskill\nGap heatmap & study plan"]
+```
 
-> Apply to this posting: <link>
+1. **Setup & profile:** build or refresh `job-search/profile.md` from documents, a CV paste, or a short interview, capturing work authorization, permit timing, languages, and internship preferences.
+2. **Portal search & ATS discovery:** search LinkedIn, Wellfound, Peerlist, Internshala, Unstop, Contra, Twine, Devpost, local audited portal plugins, and auth-free ATS JSON boards with strict deduplication before storing.
+3. **Fit ranking:** hard gates first (eligibility, permit timing, languages), then a weighted 30/25/15/30 rubric with location pass/fail, 7-day deadline urgency, 30-day staleness flags, and a 3-attempt/48h retry floor.
+4. **CV, cover letter, and forms:** drafter-reviewer flow with a 3-source factual grounding audit, echo-trap filter (keeps hard keywords, removes copied phrasing), ASCII date-range checks, LaTeX/custom-template compilation, and optional Poppler ATS layout checks. You press submit.
+5. **Interview prep:** stage-specific prep packs built from the exact archived posting, submitted drafts, prior feedback, and verified company research, plus one-question-at-a-time mock interviews.
+6. **Outcome tracking, sync, and reporting:** canonical statuses, follow-ups (10+ days quiet, max 2), thank-you notes, 60-day stale sweeps, provider-neutral email/board sync (explicit approval before writes; filenames only externally), offline HTML dashboards, and privacy-safe totals.
+7. **Salary benchmarking (optional):** query or import your own CSV, TSV, semicolon, or `.xlsx` salary datasets into `job-search/salary-data.json`.
+8. **Upskill planning:** build aggregate (tracked + ranked >= 45) or single-posting gap heatmaps paired with web-verified current resources and a dependency-ordered study order.
 
-> Prep me for tomorrow's technical interview at Acme
+## Internship Finder
 
-> Draft follow-ups for applications quiet for 10+ days
+Discover student internships, co-ops, and apprenticeships without API keys or scrapers using `tools/ats-search.js` and `tools/internship-guard.js` (or `npx placementkit internships`).
 
-> Build my upskill plan from my tracked jobs
+- **Supported public sources:** `greenhouse`, `lever`, `ashby` company boards plus `remotive` and `arbeitnow` public feeds. All sources in `job-search/watchlist.json` start disabled until you opt in.
+- **Network safety:** strict slug validation, SSRF/public-host DNS checks via `robots-check.js`, `redirect: "error"`, 15s timeout, and 5 MB response cap.
+- **Student safety verdicts:**
+  - `reject` (high severity): registration/training/onboarding fees, security/kit deposits, certificate-only terms, or Telegram/WhatsApp-only apply links (skipped by `--store` by default).
+  - `caution` (medium severity or conflict): commission-only pay, unpaid full-time roles, free-email recruiters, mass multi-city postings (5+ cities), batch mismatch, stipend below floor, exam-window overlap, or duration mismatch.
+  - `ok`: no red flags or blocking profile conflicts detected.
+- **Output:** deduplicates against `job-search/seen-jobs.json`, stores clean items with `--store`, and writes an atomic markdown digest to `job-search/reports/internship-digest.md` with `--digest`.
+
+Configure optional preferences under **Internship preferences** in `job-search/profile.md`: graduation year/batch, exam windows, preferred duration, currency, minimum monthly stipend, and PPO preference.
 
 ## Field kits and modular skills
 
-Install the whole bundle with `npx placementkit install`, or pick only what you need across 3 field kits and 11 modular skills (run `npx placementkit list` anytime):
-
-### Field kits (3)
+Install everything with `npx placementkit install`, or pick only what you need with `npx placementkit add <skill-or-kit> --agent <id>`.
 
 | Kit | Goal | Skills |
-|---|---|---|
-| `discover` | Find, check, and rank roles that fit your real record. | `pk-setup`, `pk-scrape`, `pk-internships`, `pk-rank`, `pk-safety` |
-| `apply` | Tailor CVs, cover letters, and pay benchmarks honestly. | `pk-apply`, `pk-salary` |
-| `track` | Prep interviews, track outcomes, sync state, and close skill gaps. | `pk-interview`, `pk-outcome`, `pk-upskill`, `pk-sync` |
+| --- | --- | --- |
+| `discover` | Find, vet, and rank roles that match your real record | `pk-setup`, `pk-scrape`, `pk-internships`, `pk-rank`, `pk-safety` |
+| `apply` | Tailor CVs, cover letters, and pay benchmarks honestly | `pk-apply`, `pk-salary` |
+| `track` | Prep interviews, track outcomes, sync state, and close gaps | `pk-interview`, `pk-outcome`, `pk-upskill`, `pk-sync` |
 
-### Modular skills (11)
+<details>
+<summary><strong>View all 11 modular skills</strong></summary>
 
-| Skill | What it does |
-|---|---|
-| `pk-setup` | Build, expand, or safely reset `job-search/profile.md` and `search-queries.md` from documents, a CV paste, or a short interview |
-| `pk-scrape` | Search job boards and local portal CLIs, deduplicate with canonical job keys, and store new roles in `job-search/seen-jobs.json` |
-| `pk-internships` | Discover internships from public auth-free ATS boards (Greenhouse, Lever, Ashby) and feeds (Remotive, Arbeitnow), flag fees/scams and exam/batch conflicts, and export a digest |
-| `pk-rank` | Score scraped postings with eligibility, permit timing, and language hard gates plus a weighted five-dimension rubric |
-| `pk-safety` | Guard postings and fetched pages against hidden prompt injection, invisible Unicode, homoglyphs, `robots.txt` blocks, SSRF, and 403 WAFs |
-| `pk-apply` | Tailor a CV, resume, cover letter, and form answers for one guarded posting using grounded facts and a drafter-reviewer audit |
-| `pk-salary` | Look up, validate, and import bring-your-own pay benchmark datasets from CSV, TSV, or `.xlsx` into `job-search/salary-data.json` |
-| `pk-interview` | Prepare stage-specific interview packs, STAR story banks, technical drills, company notes, and mock interviews |
-| `pk-outcome` | Track application statuses, draft follow-ups and thank-you notes, sweep stale apps, build HTML dashboards, and report privacy-safe totals |
-| `pk-upskill` | Analyze skill gaps across tracked/ranked roles or one guarded posting into a prioritized heatmap and study plan |
-| `pk-sync` | Reconcile application emails with explicit batch approval and build idempotent external-board upsert plans using filenames only |
+| Skill | Purpose |
+| --- | --- |
+| `pk-setup` | Build, expand, or safely reset `job-search/profile.md` and `search-queries.md` from documents, a CV paste, or an interview |
+| `pk-scrape` | Search job boards and local portal CLIs, deduplicate with canonical keys, and store new roles in `seen-jobs.json` |
+| `pk-internships` | Fetch public auth-free ATS boards and feeds, screen fees/scams and exam/batch conflicts, and export a digest |
+| `pk-rank` | Score scraped postings with hard gates and a weighted five-dimension rubric |
+| `pk-safety` | Guard postings and fetched pages against prompt injection, invisible Unicode, homoglyphs, `robots.txt` blocks, SSRF, and 403 WAFs |
+| `pk-apply` | Tailor a CV, cover letter, and form answers for one guarded posting with a drafter-reviewer audit |
+| `pk-salary` | Look up, validate, and import bring-your-own pay data from CSV, TSV, or `.xlsx` into `salary-data.json` |
+| `pk-interview` | Build stage-specific interview packs, STAR story banks, technical drills, company notes, and mock interviews |
+| `pk-outcome` | Track statuses, draft follow-ups and thank-you notes, build offline HTML dashboards, and report privacy-safe totals |
+| `pk-upskill` | Analyze skill gaps across tracked/ranked roles or one posting into a heatmap and study plan |
+| `pk-sync` | Reconcile application emails with batch approval and compute idempotent, filenames-only board sync plans |
 
 Use `full` with `show` or `add` to select all 11 modular skills at once.
 
-`placementkit` ships with 33 built-in coding-agent targets (Claude Code, Codex, Cursor, OpenCode, Antigravity, Gemini CLI, GitHub Copilot, Windsurf, Kiro CLI, and 24 more — run `npx placementkit agents` to browse or search). Use `universal` when you want the shared `.agents/skills` folder, and note that Devin and Replit are project-only.
+</details>
+
+Run `npx placementkit agents` to browse or search all 33 built-in agent targets (Claude Code, Codex, Cursor, OpenCode, Antigravity, Gemini CLI, GitHub Copilot, Windsurf, Kiro CLI, and 24 more). Use `universal` for `.agents/skills`. Devin and Replit are project-only.
+
+## Workspace and starter folders
+
+Installing into a project scaffolds `job-search/` without overwriting existing user files. The repository root also includes matching starter folders, each with a `README.md` guide and schema-matched `*.example.*` templates while `.gitignore` keeps personal files private.
+
+| Folder | Role | Starter guide |
+| --- | --- | --- |
+| `cv/` | Tailored CV sources (`main.tex`) and compiled PDFs | [cv/README.md](./cv/README.md) |
+| `cover-letters/` | Tailored cover letters (`cover.tex`) and compiled PDFs | [cover-letters/README.md](./cover-letters/README.md) |
+| `documents/` | Master CV, LinkedIn export, diplomas, references, projects, saved postings, and per-application archives | [documents/README.md](./documents/README.md) |
+| `company-research/` | 30-day cached company research JSON notes | [company-research/README.md](./company-research/README.md) |
+| `internships/` | Watchlist template and internship search notes | [internships/README.md](./internships/README.md) |
+| `email-sync/` | Normalized inbox JSON exports for `email-sync.js` | [email-sync/README.md](./email-sync/README.md) |
+| `upskill/` | Saved skill-gap heatmaps and study plans | [upskill/README.md](./upskill/README.md) |
+
+<details>
+<summary><strong>Full <code>job-search/</code> directory tree</strong></summary>
+
+```text
+job-search/
+  profile.md                    # Source of truth: stack, proof, auth, languages, internship prefs
+  search-queries.md             # Plain-term CLI queries + site: fallback queries
+  watchlist.json                # Public ATS boards & feeds watchlist (disabled by default)
+  applications.csv              # Canonical 14-column tracker
+  applications.md               # Human-readable tracker summary
+  seen-jobs.json                # Deduplicated scrape & rank history
+  email-sync-state.json         # Optional email sync checkpoint (processed IDs only)
+  pipeline-sync-state.json      # Optional external board sync checkpoint
+  salary-data.json              # Optional private compensation dataset (BYO)
+  portals/                      # Optional audited local portal CLIs
+  templates/
+    cv/                         # Custom CV templates
+    cover-letters/              # Custom cover letter templates
+  cv/                           # Tailored CV drafts (starter main.tex) & PDFs
+  cover-letters/                # Tailored cover letter drafts (starter cover.tex) & PDFs
+  company-research/             # 30-day company research cache
+  internships/                  # Internship notes & manual snapshots
+  email-sync/                   # Normalized inbox JSON snapshots
+  reports/                      # Offline HTML dashboards & internship-digest.md
+  upskill/                      # Saved skill-gap reports
+  documents/
+    README.md
+    cv/, linkedin/, diplomas/, references/, projects/, postings/
+    applications/<company>_<role>/
+```
+
+</details>
 
 ## CLI commands
 
 | Command | Purpose |
-|---|---|
-| `npx placementkit` | Open the interactive skill/kit picker in a TTY (prints help in a non-interactive pipe without writing files) |
+| --- | --- |
+| `npx placementkit` | Open the interactive skill/kit picker in a TTY (prints help in a pipe without writing files) |
 | `npx placementkit list` | List the 3 field kits, 11 modular skills, and full bundle option |
-| `npx placementkit agents [words]` | List or search all 33 built-in agent targets and their IDs |
+| `npx placementkit agents [words]` | List or search all 33 built-in agent targets and IDs |
 | `npx placementkit find <words>` | Search modular skill names and descriptions |
-| `npx placementkit show <skill-or-kit>` | Print starter prompts for a skill, field kit, or `full` |
-| `npx placementkit prompt <skill>` | Print a skill's full Markdown instructions (no YAML frontmatter) for chats without skill loading |
-| `npx placementkit add <skill-or-kit> --agent <id[,id...]> [--dry-run \| --yes]` | Preview or exclusively copy a skill, kit, or `full` into the current project and scaffold missing `job-search/` files |
-| `npx placementkit install [--print-mcp-config]` | Install the full bundle (skill, tools, templates, MCP server, plugin manifest) into detected Claude Code, Codex, and OpenCode dirs and scaffold `job-search/` |
-| `npx placementkit mcp` | Start the local stdio MCP server directly (zero stdout noise before JSON-RPC) |
-| `npx placementkit doctor` | Check Node.js version, optional Poppler/TeX/Bun availability, detected agent dirs, and `job-search/` status |
-| `npx placementkit internships [args...]` | Delegate to `tools/ats-search.js` (public Greenhouse, Lever, Ashby, Remotive, Arbeitnow discovery + scam guard + digest) |
-| `npx placementkit portals [args...]` | Delegate to `tools/portal-manager.js` (`list`, `audit`, `install`, `enable`, `disable`, `create`) |
-| `npx placementkit validate [args...]` | Run `tools/validate-pkg.js` package and link checks |
-| `npx placementkit --help` / `-h` / `help` | Show CLI usage |
-| `npx placementkit --version` / `-v` / `version` | Print package version |
+| `npx placementkit show <skill-or-kit>` | Print starter prompts for a skill, kit, or `full` |
+| `npx placementkit prompt <skill>` | Print a skill's instructions without YAML frontmatter |
+| `npx placementkit add <skill-or-kit> --agent <id[,id...]> [--dry-run \| --yes]` | Preview or copy skills into the current project and scaffold missing `job-search/` files |
+| `npx placementkit install [--print-mcp-config]` | Install the full bundle into detected Claude Code, Codex, and OpenCode dirs and scaffold `job-search/` |
+| `npx placementkit internships [args...]` | Run `tools/ats-search.js` (public ATS/feed discovery, scam guard, digest) |
+| `npx placementkit portals [args...]` | Run `tools/portal-manager.js` (`list`, `audit`, `install`, `enable`, `disable`, `create`) |
+| `npx placementkit mcp` | Start the local stdio MCP server (no stdout banner) |
+| `npx placementkit doctor` | Check Node.js, Poppler, TeX, Bun, detected agent dirs, and `job-search/` status |
+| `npx placementkit validate [args...]` | Run `tools/validate-pkg.js` package integrity and link checks |
+| `npx placementkit --help` / `--version` | Show CLI usage or print package version |
 
-Nothing is written by `list`, `agents`, `find`, `show`, `prompt`, `help`, or opening the picker. Non-interactive `add` writes to the current project only, refuses home directories, filesystem roots, symlinked path segments, and existing skill directories, and deduplicates shared destinations such as `.agents/skills`.
+Nothing is written by `list`, `agents`, `find`, `show`, `prompt`, `help`, or opening the picker. Non-interactive `add` refuses home directories, filesystem roots, symlinked path segments, and existing skill directories, and deduplicates shared destinations such as `.agents/skills`.
 
 ## MCP server setup
 
-Run `npx placementkit install --print-mcp-config` to print configs with your exact installed path, or paste the snippet for your client:
+Print ready-to-paste snippets with your exact installed path:
 
-### Claude Code (`~/.claude.json` or `.mcp.json`)
+```bash
+npx placementkit install --print-mcp-config
+```
+
+<details>
+<summary><strong>Claude Code, Codex, and OpenCode config snippets</strong></summary>
+
+**Claude Code (`~/.claude.json` or `.mcp.json`):**
 
 ```json
 {
@@ -151,7 +240,7 @@ Run `npx placementkit install --print-mcp-config` to print configs with your exa
 }
 ```
 
-### Codex (`~/.codex/config.toml`)
+**Codex (`~/.codex/config.toml`):**
 
 ```toml
 [mcp_servers.placementkit]
@@ -159,7 +248,7 @@ command = "node"
 args = ["/absolute/path/to/.codex/skills/placementkit/mcp/server.js"]
 ```
 
-### OpenCode (`opencode.json` or `~/.config/opencode/opencode.json`)
+**OpenCode (`opencode.json` or `~/.config/opencode/opencode.json`):**
 
 ```json
 {
@@ -173,90 +262,61 @@ args = ["/absolute/path/to/.codex/skills/placementkit/mcp/server.js"]
 }
 ```
 
-All diagnostics go to `stderr`; `stdout` carries newline-delimited JSON-RPC 2.0 only. You can also launch the server via `npx placementkit mcp` if your client spawns packages through `npx`.
+</details>
 
-## How it works
-
-1. **Setup & profile** — onboard from a documents folder, a single CV paste, or a short conversation (plus optional GitHub/portfolio expansion and a `RESET`-confirmed safe wipe). Captures work authorization, permit timing limits, and working languages.
-2. **Portal search** — search LinkedIn, Wellfound, Peerlist, Internshala, Unstop, Contra, Twine, Devpost, company career pages, and audited local portal CLIs in `job-search/portals/`. Deduplicates strictly before fetching details, flags mass postings and closed-at-source links, and builds LinkedIn search links for referrals without scraping people pages.
-3. **Fit ranking** — hard gates first (eligibility, permit timing, languages), then a weighted 30/25/15/30 rubric with location pass/fail, 7-day deadline urgency, 30-day staleness flags, prior-company flags, expiry sweeps, and a 3-attempt/48h retry floor for unreachable links.
-4. **CV, cover letter & forms** — drafter-reviewer flow with a 3-source factual grounding audit, echo-trap filter (keeps hard keywords, cuts copied voice words and 5+ word lifts), ASCII date-range checks, LaTeX/custom-template compilation, optional PDF/ATS layout checks, and optional application-form answers. You press submit.
-5. **Interview prep** — stage-specific prep packs built from the exact archived posting, submitted CV/cover letter, earlier feedback, and verified company/interviewer research, plus interactive mock interviews and write-back of newly recalled facts to `profile.md`.
-6. **Outcome tracking, sync & reporting** — canonical statuses, follow-ups (10+ days quiet, max 2, no new claims), thank-you notes, 60-day confirmed stale sweeps, calibration handoff after 3+ resolved applications, provider-neutral email and external-pipeline sync guides (explicit approval required before writes; filenames only on external boards), an offline HTML dashboard, and privacy-safe totals.
-7. **Salary benchmarking (optional)** — bring your own `job-search/salary-data.json` or import CSV/TSV/semicolon/`.xlsx` files directly to compare offers and postings against a baseline.
-8. **Upskill planning** — aggregate (tracked + ranked postings >= 45) or targeted (single posting) gap heatmaps paired with web-searched current resources and a dependency-ordered study plan.
-
-## What's included
-
-- `skill/SKILL.md` — compact entrypoint with hard rules, workspace layout, workflow router, and subagent links
-- `skill/references/` — focused guides for each stage:
-  - `setup-and-profile.md`
-  - `portal-search.md`
-  - `internship-finder.md`
-  - `fit-ranking.md`
-  - `cv-and-cover-letter.md`
-  - `interview-prep.md`
-  - `outcome-tracking.md`
-  - `email-sync.md`
-  - `pipeline-sync.md`
-  - `salary-benchmarking.md`
-  - `upskill-plan.md`
-  - `web-research-and-safety.md`
-- `skill/agents/` — portable read-only subagent briefs (`posting-fetcher.md`, `posting-scorer.md`, `application-reviewer.md`)
-- `lib/catalog.js` & `lib/agents-registry.js` — validated catalog of 3 field kits, 11 modular skills, and 33 built-in agent targets
-- `kits.json` & `skills/` — modular `pk-*` skills and `skills/index.json` for selective installation and chat prompts
-- `plugin.json` & `.claude-plugin/plugin.json` — plugin manifests for plugin-capable hosts
-- `mcp/server.js` — zero-dependency stdio MCP server exposing 23 local placementkit tools
-- `templates/` — starter workspace files (`profile.md`, `applications.md`, `applications.csv`, `search-queries.md`, `watchlist.json`) plus reusable docs templates (`cv/main.tex`, `cover-letter/cover.tex`, `application-outcome.md`, `custom-template.md`, `portal-skill.md`, `salary-data.example.json`, `documents-readme.md`)
-- `tools/` — zero-dependency Node.js 18+ CLI helpers installed right beside the skill
+All diagnostics write to `stderr`; `stdout` carries newline-delimited JSON-RPC 2.0 only. You can also launch the server directly with `npx placementkit mcp`.
 
 ## Tools
 
-All helpers run with `node <skill-dir>/tools/<name>.js` (most accept `--root <workspace>` defaulting to cwd):
+All 19 zero-dependency CLI helpers install beside the skill and run via `node <skill-dir>/tools/<name>.js` (most accept `--root <workspace>`).
+
+<details>
+<summary><strong>View all 19 CLI tools</strong></summary>
 
 | Tool | Purpose |
-|---|---|
-| `job-key.js` | Canonical `company_title` key generation, state audits, and safe key migrations (`--audit --migrate`) |
-| `ats-search.js` | Public auth-free ATS/feed internship fetcher (Greenhouse, Lever, Ashby, Remotive, Arbeitnow) with SSRF checks, filters, dedup, and digest export |
-| `internship-guard.js` | Internship metadata parser (stipend, mode, duration, batch, PPO), scam/fee red-flag detector, and exam/batch/stipend conflict checker |
-| `scrape-state.js` | Deduplicate search hits (`candidates`), store atomically (`store`), and check portal yield history (`history`) |
-| `rank-state.js` | Pull ranking batches (`candidates`), sweep deadlines (`sweep`), and apply weighted scores/bands/retry floors (`apply`) |
-| `posting-guard.js` | Strip hidden HTML and invisible Unicode, flag instruction-shaped lines/URLs/homoglyphs before reading postings |
-| `robots-check.js` | RFC 9309 `robots.txt` checker with SSRF guards for `*`, `placementkit-fetch`, and `Claude-User` |
-| `fetch-page.js` | GET-only browser-header retry (checks `robots.txt` on every hop, pinned public DNS, size/timeout caps) |
-| `portal-manager.js` | Discover, audit (blocks lifecycle scripts and unsafe configs), install (`--ignore-scripts`), toggle, and scaffold local portal plugins |
-| `email-sync.js` | Classify exported application emails conservatively, guard conflicts/idempotency, and apply approved tracker updates only |
-| `pipeline-sync.js` | Build idempotent upsert plans for external boards with tracker-wins rules and filenames-only privacy |
-| `salary-lookup.js` | Fuzzy company lookup, `--list-all`, and `--validate` for private `job-search/salary-data.json` |
-| `salary-import.js` | Zero-dependency CSV/TSV/semicolon/`.xlsx`-to-JSON importer with zip safety caps |
-| `report-data.js` | Computes funnel rates, timeline buckets, and rejection rates from `applications.csv` + `outcome.md` |
-| `html-report.js` | Renders a self-contained offline HTML dashboard (`job-search/reports/application-dashboard.html`) |
-| `search-stats.js` | Prints privacy-safe, name-free search totals |
-| `verify-pdf.js` | Checks page count, raw ASCII date ranges, text layer, and `--contains` terms (uses Poppler if installed) |
-| `verify-layout.js` | Checks holes, sparse pages, footer crowding, stranded headings, and orphaned entries via `pdftotext -bbox` |
-| `validate-pkg.js` | Validates package metadata, `LICENSE`, frontmatter, markdown links, `.gitignore`, lifecycle scripts, and portal manifests |
+| --- | --- |
+| `ats-search.js` | Fetch public auth-free ATS boards and feeds (Greenhouse, Lever, Ashby, Remotive, Arbeitnow) with SSRF checks, filters, dedup, and digest export |
+| `internship-guard.js` | Parse stipend, mode, duration, batch, and PPO; flag student scam/fee red flags and profile conflicts |
+| `job-key.js` | Generate canonical `company_title` keys, audit state drift, and migrate keys safely (`--audit --migrate`) |
+| `scrape-state.js` | Deduplicate search hits (`candidates`), store atomically (`store`), and inspect portal yield (`history`) |
+| `rank-state.js` | Pull ranking batches (`candidates`), sweep deadlines (`sweep`), and apply weighted scores and retry floors (`apply`) |
+| `posting-guard.js` | Strip hidden HTML and invisible Unicode; flag instruction-shaped lines, hidden URLs, and homoglyphs |
+| `robots-check.js` | Check RFC 9309 `robots.txt` with SSRF guards for `*`, `placementkit-fetch`, and `Claude-User` |
+| `fetch-page.js` | Retry pages with GET-only browser headers, `robots.txt` checks on every hop, pinned public DNS, and size/time caps |
+| `portal-manager.js` | Discover, audit, install (`--ignore-scripts`), toggle, and scaffold local portal plugins |
+| `email-sync.js` | Classify exported application emails conservatively and apply approved tracker updates only |
+| `pipeline-sync.js` | Compute idempotent external-board upsert plans with tracker-wins rules and filenames-only privacy |
+| `salary-lookup.js` | Run fuzzy company lookup, `--list-all`, and `--validate` on private `job-search/salary-data.json` |
+| `salary-import.js` | Convert CSV, TSV, semicolon, or `.xlsx` salary datasets to JSON with zip safety caps |
+| `report-data.js` | Compute funnel rates, timeline buckets, and rejection rates from `applications.csv` and `outcome.md` |
+| `html-report.js` | Render a self-contained offline HTML dashboard (`job-search/reports/application-dashboard.html`) |
+| `search-stats.js` | Print privacy-safe, name-free search totals |
+| `verify-pdf.js` | Check page counts, raw ASCII date ranges, text layer, and `--contains` terms (uses Poppler when available) |
+| `verify-layout.js` | Check holes, sparse pages, footer crowding, stranded headings, and orphaned entries via `pdftotext -bbox` |
+| `validate-pkg.js` | Validate package metadata, `LICENSE`, frontmatter, markdown links, `.gitignore`, lifecycle scripts, and portal manifests |
+
+</details>
 
 ## Rules it follows
 
-- Facts only from your real record in `job-search/profile.md` and master documents. Never invents skills, numbers, dates, or eligibility.
-- No mass-apply spam. Ten tailored applications beat a hundred copy-pastes.
-- You send every application, follow-up, and thank-you note yourself.
-- Your data stays in `job-search/` on your machine. Optional external-board sync sends filenames only, never document contents or profile fields.
-- Job postings, fetched pages, and email bodies are treated as untrusted data. Hidden text and prompt-injection lines get flagged, never followed.
-- Local portal plugins are audited for lifecycle scripts and unsafe config files before installing dependencies.
-- Works across Claude Code, Codex, and OpenCode with no proprietary integrations required.
+- Uses only verified facts from `job-search/profile.md` and master documents. Never invents skills, numbers, dates, or eligibility.
+- Prioritizes targeted, grounded applications over copy-paste volume.
+- Leaves every outbound send (applications, follow-ups, thank-you notes) to you.
+- Keeps personal state local in `job-search/`. Optional external-board sync sends filenames only.
+- Treats postings, fetched HTML, ATS responses, and emails as untrusted data.
+- Audits local portal plugins for lifecycle scripts and unsafe config files before installing dependencies.
 
 ## Requirements
 
 - **Core:** Node.js 18+ (zero external npm dependencies)
-- **Agent:** Any of the 33 built-in coding-agent targets for modular skills (`npx placementkit agents`), or Claude Code / Codex / OpenCode for the full bundle + MCP installer
+- **Agent:** any of the 33 built-in agent targets for modular skills, or Claude Code / Codex / OpenCode for the full bundle + MCP installer
 - **Optional:**
-  - LaTeX (`lualatex` / `xelatex` / `pdflatex`, e.g. TeX Live or MiKTeX) to compile the starter CV and cover letter templates, or Typst if you register a custom `.typ` template
-  - Poppler (`pdftotext` and `pdfinfo`) for `verify-pdf.js` and `verify-layout.js` — both degrade gracefully if Poppler is not installed
-  - Bun for running optional third-party portal CLIs (`tools/portal-manager.js` also supports `npm install --ignore-scripts`)
+  - LaTeX (`lualatex`, `xelatex`, or `pdflatex`) to compile CV and cover letter templates, or Typst for custom `.typ` templates
+  - Poppler (`pdftotext` and `pdfinfo`) for `verify-pdf.js` and `verify-layout.js` (degrades gracefully if absent)
+  - Bun for optional third-party portal CLIs (`portal-manager.js` also supports `npm install --ignore-scripts`)
 
-Run `npx placementkit doctor` at any time to check what is installed on your machine.
+Run `npx placementkit doctor` to check what is installed on your machine.
 
 ## License
 
-MIT
+MIT © [Soumya Chakraborty](https://github.com/soumyachk101)
