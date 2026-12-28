@@ -1,34 +1,54 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.png">
-  <img alt="placementkit: local toolkit and MCP server for student internship and job applications" src="./assets/banner-light.png" width="100%">
+  <img alt="placementkit: local CLI toolkit and MCP server for student internship and job applications" src="./assets/banner-light.png" width="100%">
 </picture>
 
-<br>
+<div align="center">
 
 [![npm](https://img.shields.io/npm/v/placementkit?style=flat-square&color=18191b&label=npm)](https://www.npmjs.com/package/placementkit)
 [![CI](https://img.shields.io/github/actions/workflow/status/soumyachk101/placementkit/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/soumyachk101/placementkit/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-ff4a1f?style=flat-square&labelColor=18191b)](./LICENSE)
 
-`placementkit` installs a set of Markdown agent skills, 19 zero-dependency Node.js CLI scripts, and a stdio MCP server into your coding agent so you can manage internships and job applications from one local `job-search/` folder.
+<p>
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#workflow">Workflow</a> &nbsp;·&nbsp;
+  <a href="#scoring">Scoring</a> &nbsp;·&nbsp;
+  <a href="#internship-finder">Internships</a> &nbsp;·&nbsp;
+  <a href="#kits-and-skills">Skills</a> &nbsp;·&nbsp;
+  <a href="#workspace-folders">Folders</a> &nbsp;·&nbsp;
+  <a href="#cli">CLI</a> &nbsp;·&nbsp;
+  <a href="#mcp-server">MCP</a> &nbsp;·&nbsp;
+  <a href="#tools">Tools</a>
+</p>
 
-Everything runs on Node.js 18+ with no external runtime packages and no vendor lock-in. Facts stay grounded in `job-search/profile.md`, postings and emails are treated as untrusted input, and you send every application yourself.
+</div>
+
+`placementkit` installs Markdown agent skills, 19 zero-dependency Node.js CLI scripts, and a stdio MCP server into your coding agent. Run the installer in your own project and it creates a private, gitignored workspace folder (`job-search/`) to hold your profile, trackers, drafts, and saved postings.
+
+Everything runs on Node.js 18+ with zero external runtime packages and no vendor lock-in. Claims stay grounded in your profile, postings and emails are treated as untrusted input, and you press send on every application yourself.
+
+| Skills | Coding agents | MCP tools | CLI helpers | Runtime deps |
+| :---: | :---: | :---: | :---: | :---: |
+| **11** | **33** | **23** | **19** | **0** |
 
 ## Quick start
+
+Open the interactive picker in any terminal:
 
 ```bash
 npx placementkit
 ```
 
-In a terminal, that opens an interactive picker across 3 field kits, 11 modular skills, and 33 agent targets (`?` lists all targets, `/word` filters). In a non-interactive pipe, it prints help without writing files.
+Select a field kit, `full`, or any `pk-*` skill, choose from 33 agent targets (`?` lists all, `/word` searches), pick `project` or `global` scope, preview exact paths, and confirm before anything writes. In a non-interactive pipe, `npx placementkit` prints help without touching disk.
 
-Install the full bundle into detected Claude Code, Codex, and OpenCode directories and scaffold `job-search/`:
+Install the full bundle into detected Claude Code, Codex, and OpenCode folders (this also creates your local `job-search/` workspace directory if absent):
 
 ```bash
 npx placementkit install
 ```
 
-Add one kit to the current project:
+Add one field kit to the current project:
 
 ```bash
 npx placementkit add discover --agent codex,cursor --dry-run
@@ -41,24 +61,31 @@ Scan a public ATS board for paid, remote 2027-batch internships:
 npx placementkit internships --provider greenhouse --slug example-company --remote --paid --batch 2027 --digest
 ```
 
+### Example prompts
+
+| Stage | Prompt |
+| --- | --- |
+| Setup | `Set up my profile from my documents folder` |
+| Internships | `Scan my enabled watchlist boards for paid remote 2027-batch internships from the last 14 days.` |
+| Rank | `Rank my scraped roles and show the shortlist with eligibility checks.` |
+| Apply | `Tailor my CV and cover letter honestly for this posting: <link>` |
+| Interview | `Prep me for tomorrow's technical interview at Acme.` |
+| Follow-up | `Draft follow-ups for applications quiet for 10+ days.` |
+| Upskill | `Build my upskill plan from my tracked jobs.` |
+
 ## Workflow
 
-```mermaid
-flowchart LR
-  S["Setup\nprofile.md"] --> D["Discover\nPortals & ATS"]
-  D --> G["Guard\nInjection & scams"]
-  G --> R["Rank\nGates & rubric"]
-  R --> A["Apply\nCV & cover letter"]
-  A --> I["Interview\nPrep & mock"]
-  I --> T["Track & sync\nCSV & HTML report"]
-  T --> U["Upskill\nGaps & plan"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/workflow-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/workflow-light.png">
+  <img alt="placementkit eight-stage workflow: Setup, Discover, Guard, Rank, Apply, Interview, Track and sync, Upskill" src="./assets/workflow-light.png" width="100%">
+</picture>
 
-Statuses in `job-search/applications.csv` follow one vocabulary:
+Statuses in `applications.csv` follow one canonical lifecycle:
 
 `drafted` -> `applied` -> `interview` -> `offer` -> `hired` | `offer_declined` | `rejected` | `no_response` | `withdrawn`
 
-### Scoring rubric
+## Scoring
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/rubric-dark.png">
@@ -66,28 +93,31 @@ Statuses in `job-search/applications.csv` follow one vocabulary:
   <img alt="Fit ranking weights (30% technical, 25% experience, 15% behavioral, 30% career fit) and score bands (0-100)" src="./assets/rubric-light.png" width="100%">
 </picture>
 
-Hard gates run before scoring: work authorization (country-prefixed), permit hour/date limits, and required job languages. Location runs separately as `PASS`, `FLAG`, or `FAIL`.
+Hard gates run before numeric scoring: country-prefixed work authorization, permit hour and date limits, and required job languages. Location runs separately as `PASS`, `FLAG`, or `FAIL`.
 
-## Internship Finder (new in v1.0.1)
+## Internship Finder
 
-`tools/ats-search.js` queries public, auth-free boards without API keys or scrapers:
+New in `v1.0.1`: discover student internships, co-ops, and apprenticeships without API keys or scrapers using `tools/ats-search.js` and `tools/internship-guard.js` (or `npx placementkit internships`).
 
-- **Company boards:** `greenhouse`, `lever`, `ashby`
-- **Public feeds:** `remotive`, `arbeitnow`
+| Provider | Type | Default state |
+| --- | --- | --- |
+| `greenhouse` | Company ATS board | `enabled: false` in `watchlist.json` |
+| `lever` | Company ATS board | `enabled: false` in `watchlist.json` |
+| `ashby` | Company ATS board | `enabled: false` in `watchlist.json` |
+| `remotive` | Public remote feed | `enabled: false` in `watchlist.json` |
+| `arbeitnow` | Public job feed | `enabled: false` in `watchlist.json` |
 
-All sources in `job-search/watchlist.json` default to `enabled: false` until you opt in. Live requests validate board slugs, enforce SSRF/public-host DNS checks via `robots-check.js`, disallow redirects, time out after 15s, and cap bodies at 5 MB.
+Live requests validate board slugs, enforce SSRF and public-host DNS checks via `robots-check.js`, disallow redirects, time out after 15s, and cap bodies at 5 MB.
 
-`tools/internship-guard.js` checks each posting before storage:
-
-| Verdict | Triggered rules |
+| Verdict | Rules triggered |
 | --- | --- |
 | `reject` (high) | `registration_fee`, `security_deposit`, `certificate_only`, `messaging_only_apply` (skipped by `--store` unless `--include-rejected`) |
 | `caution` (medium or conflict) | `commission_only`, `unpaid_full_time`, `free_email_recruiter`, `mass_posting` (5+ cities), batch mismatch, stipend below floor, exam-window overlap, duration mismatch |
 | `ok` | No red flags or blocking profile conflicts |
 
-Optional student preferences live under **Internship preferences** in `job-search/profile.md`: graduation year/batch, exam windows, preferred duration, currency, minimum monthly stipend, and PPO preference.
+Optional student preferences live under **Internship preferences** in `profile.md` (template: [`templates/profile.md`](./templates/profile.md)): graduation year/batch, exam windows, preferred duration, currency, minimum monthly stipend, and PPO preference.
 
-## Field kits and skills
+## Kits and skills
 
 | Kit | Scope | Skills |
 | --- | --- | --- |
@@ -100,7 +130,7 @@ Optional student preferences live under **Internship preferences** in `job-searc
 
 | Skill | What it does |
 | --- | --- |
-| `pk-setup` | Build, expand, or safely reset `job-search/profile.md` and `search-queries.md` |
+| `pk-setup` | Build, expand, or safely reset `profile.md` and `search-queries.md` |
 | `pk-scrape` | Search job boards and local portal CLIs, deduplicate, and store new roles in `seen-jobs.json` |
 | `pk-internships` | Fetch public ATS boards and feeds, flag fees/scams and exam/batch conflicts, export a digest |
 | `pk-rank` | Score postings with hard gates and the 30/25/15/30 rubric |
@@ -116,9 +146,9 @@ Pass `full` to `show` or `add` to select all 11 skills. Run `npx placementkit ag
 
 </details>
 
-## Folders
+## Workspace folders
 
-Installing into a project scaffolds `job-search/` without overwriting existing files. Matching starter directories at the repository root hold `README.md` guides and `*.example.*` templates; `.gitignore` keeps real personal files private.
+This repository does **not** ship a committed `job-search/` directory (it is gitignored so personal data is never pushed). Instead, the starter folders live right at the repository root below, each with a `README.md` guide and `*.example.*` templates. When you run `npx placementkit install` or `add` inside your own project, the installer creates a local `job-search/` folder with the same layout and copies starter files from [`templates/`](./templates/) without overwriting anything you already have.
 
 | Folder | Contents | Guide |
 | --- | --- | --- |
@@ -140,19 +170,19 @@ Installing into a project scaffolds `job-search/` without overwriting existing f
 | `npx placementkit find <words>` | Search skill names and descriptions |
 | `npx placementkit show <skill-or-kit>` | Print starter prompts (supports `full`) |
 | `npx placementkit prompt <skill>` | Print skill body without frontmatter |
-| `npx placementkit add <skill-or-kit> --agent <id[,id...]> [--dry-run \| --yes]` | Copy selected skills into the project and scaffold missing `job-search/` files |
+| `npx placementkit add <skill-or-kit> --agent <id[,id...]> [--dry-run \| --yes]` | Copy selected skills into your project and create missing local workspace files |
 | `npx placementkit install [--print-mcp-config]` | Install full bundle into detected Claude Code, Codex, and OpenCode dirs |
 | `npx placementkit internships [args...]` | Run `tools/ats-search.js` |
 | `npx placementkit portals [args...]` | Run `tools/portal-manager.js` |
 | `npx placementkit mcp` | Start the local stdio MCP server (23 tools) |
-| `npx placementkit doctor` | Check Node.js, Poppler, TeX, Bun, agent dirs, and `job-search/` |
+| `npx placementkit doctor` | Check Node.js, Poppler, TeX, Bun, agent dirs, and local workspace files |
 | `npx placementkit validate [args...]` | Run `tools/validate-pkg.js` |
 
 Nothing is written by `list`, `agents`, `find`, `show`, `prompt`, `help`, or opening the picker. Non-interactive `add` refuses home directories, filesystem roots, symlinked path segments, and existing skill directories.
 
 ## MCP server
 
-Run `npx placementkit install --print-mcp-config` to print configs using your installed path, or paste a snippet below. Diagnostics go to `stderr`; `stdout` carries newline-delimited JSON-RPC 2.0 only.
+Run `npx placementkit install --print-mcp-config` to print configs with your installed path, or paste a snippet below. Diagnostics go to `stderr`; `stdout` carries newline-delimited JSON-RPC 2.0 only.
 
 <details>
 <summary>Claude Code, Codex, and OpenCode snippets</summary>
@@ -194,6 +224,10 @@ OpenCode (`opencode.json` or `~/.config/opencode/opencode.json`):
 
 </details>
 
+## Tools
+
+All 19 zero-dependency CLI scripts install beside the skill and run via `node <skill-dir>/tools/<name>.js`.
+
 <details>
 <summary>All 19 CLI tools under <code>tools/</code></summary>
 
@@ -210,7 +244,7 @@ OpenCode (`opencode.json` or `~/.config/opencode/opencode.json`):
 | `portal-manager.js` | Discover, audit, install (`--ignore-scripts`), toggle, and scaffold local portal plugins |
 | `email-sync.js` | Conservative email classification and approved-only tracker updates |
 | `pipeline-sync.js` | Idempotent external-board upsert plans with filenames-only privacy |
-| `salary-lookup.js` | Fuzzy lookup, `--list-all`, and `--validate` for `job-search/salary-data.json` |
+| `salary-lookup.js` | Fuzzy lookup, `--list-all`, and `--validate` for local `salary-data.json` |
 | `salary-import.js` | CSV, TSV, semicolon, and `.xlsx` importer with zip safety caps |
 | `report-data.js` | Funnel metrics, timeline buckets, and rejection rates |
 | `html-report.js` | Offline HTML dashboard generator |
@@ -230,8 +264,9 @@ Run `npx placementkit doctor` to inspect your setup.
 
 ## Contact
 
-[contact@soumyachakraborty.dev](mailto:contact@soumyachakraborty.dev) · [GitHub Issues](https://github.com/soumyachk101/placementkit/issues)
+<img align="left" width="52" height="52" alt="placementkit logo" src="./assets/logo.png">
 
-## License
-
+Questions, bug reports, or feedback: [contact@soumyachakraborty.dev](mailto:contact@soumyachakraborty.dev) · [GitHub Issues](https://github.com/soumyachk101/placementkit/issues)<br>
 MIT © [Soumya Chakraborty](https://github.com/soumyachk101)
+
+<br clear="left">
