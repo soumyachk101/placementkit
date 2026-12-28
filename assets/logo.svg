@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="placementkit mark">
+  <rect width="128" height="128" rx="20" fill="#171717"/>
+  <path d="M36 26 H76 L92 42 V102 H36 Z" fill="#F7F5F0"/>
+  <path d="M76 26 V42 H92 Z" fill="#C83E2B"/>
+  <rect x="48" y="54" width="32" height="5" fill="#171717"/>
+  <rect x="48" y="66" width="24" height="5" fill="#171717"/>
+  <rect x="48" y="78" width="18" height="5" fill="#C83E2B"/>
+  <rect x="74" y="76" width="8" height="8" fill="#C83E2B"/>
+</svg>
