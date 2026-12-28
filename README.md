@@ -12,7 +12,22 @@ Built for students and new grads. Exam weeks, permit hour caps, stipend filters,
 npx placementkit
 ```
 
-That installs the skill (including references and subagent briefs), CLI tools, starter templates, MCP server, and plugin manifest into Claude Code, Codex, or OpenCode (whichever you have) and scaffolds `job-search/` in your current folder without overwriting existing files:
+In a terminal, that opens an interactive picker to choose a field kit, `full`, or any individual `pk-*` skill, pick one or more of the 33 built-in agent targets (type `?` to list all or `/word` to search), choose `project` or `global` scope, preview exact paths, and confirm before anything is written. In a pipe or non-interactive shell, `npx placementkit` prints help without touching disk.
+
+To install the complete bundle (main skill, references, subagent briefs, CLI tools, starter templates, MCP server, and plugin manifest) into detected Claude Code, Codex, and OpenCode folders and scaffold `job-search/` in one step:
+
+```bash
+npx placementkit install
+```
+
+Or preview and add a modular field kit to the current project:
+
+```bash
+npx placementkit add discover --agent codex,cursor --dry-run
+npx placementkit add discover --agent codex,cursor --yes
+```
+
+Installing into a project scaffolds `job-search/` without overwriting existing files:
 
 ```
 job-search/
@@ -55,18 +70,57 @@ Talk to your agent to start or jump straight into any stage:
 
 > Build my upskill plan from my tracked jobs
 
+## Field kits and modular skills
+
+Install the whole bundle with `npx placementkit install`, or pick only what you need across 3 field kits and 10 modular skills (run `npx placementkit list` anytime):
+
+### Field kits (3)
+
+| Kit | Goal | Skills |
+|---|---|---|
+| `discover` | Find, check, and rank roles that fit your real record. | `pk-setup`, `pk-scrape`, `pk-rank`, `pk-safety` |
+| `apply` | Tailor CVs, cover letters, and pay benchmarks honestly. | `pk-apply`, `pk-salary` |
+| `track` | Prep interviews, track outcomes, sync state, and close skill gaps. | `pk-interview`, `pk-outcome`, `pk-upskill`, `pk-sync` |
+
+### Modular skills (10)
+
+| Skill | What it does |
+|---|---|
+| `pk-setup` | Build, expand, or safely reset `job-search/profile.md` and `search-queries.md` from documents, a CV paste, or a short interview |
+| `pk-scrape` | Search job boards and local portal CLIs, deduplicate with canonical job keys, and store new roles in `job-search/seen-jobs.json` |
+| `pk-rank` | Score scraped postings with eligibility, permit timing, and language hard gates plus a weighted five-dimension rubric |
+| `pk-safety` | Guard postings and fetched pages against hidden prompt injection, invisible Unicode, homoglyphs, `robots.txt` blocks, SSRF, and 403 WAFs |
+| `pk-apply` | Tailor a CV, resume, cover letter, and form answers for one guarded posting using grounded facts and a drafter-reviewer audit |
+| `pk-salary` | Look up, validate, and import bring-your-own pay benchmark datasets from CSV, TSV, or `.xlsx` into `job-search/salary-data.json` |
+| `pk-interview` | Prepare stage-specific interview packs, STAR story banks, technical drills, company notes, and mock interviews |
+| `pk-outcome` | Track application statuses, draft follow-ups and thank-you notes, sweep stale apps, build HTML dashboards, and report privacy-safe totals |
+| `pk-upskill` | Analyze skill gaps across tracked/ranked roles or one guarded posting into a prioritized heatmap and study plan |
+| `pk-sync` | Reconcile application emails with explicit batch approval and build idempotent external-board upsert plans using filenames only |
+
+Use `full` with `show` or `add` to select all 10 modular skills at once.
+
+`placementkit` ships with 33 built-in coding-agent targets (Claude Code, Codex, Cursor, OpenCode, Antigravity, Gemini CLI, GitHub Copilot, Windsurf, Kiro CLI, and 24 more — run `npx placementkit agents` to browse or search). Use `universal` when you want the shared `.agents/skills` folder, and note that Devin and Replit are project-only.
+
 ## CLI commands
 
 | Command | Purpose |
 |---|---|
-| `npx placementkit` / `install` | Install skill, tools, templates, MCP server, and plugin manifest into detected agent dirs and scaffold `job-search/` |
-| `npx placementkit install --print-mcp-config` | Run install, then print ready-to-paste MCP configs for Claude Code, Codex, and OpenCode |
+| `npx placementkit` | Open the interactive skill/kit picker in a TTY (prints help in a non-interactive pipe without writing files) |
+| `npx placementkit list` | List the 3 field kits, 10 modular skills, and full bundle option |
+| `npx placementkit agents [words]` | List or search all 33 built-in agent targets and their IDs |
+| `npx placementkit find <words>` | Search modular skill names and descriptions |
+| `npx placementkit show <skill-or-kit>` | Print starter prompts for a skill, field kit, or `full` |
+| `npx placementkit prompt <skill>` | Print a skill's full Markdown instructions (no YAML frontmatter) for chats without skill loading |
+| `npx placementkit add <skill-or-kit> --agent <id[,id...]> [--dry-run \| --yes]` | Preview or exclusively copy a skill, kit, or `full` into the current project and scaffold missing `job-search/` files |
+| `npx placementkit install [--print-mcp-config]` | Install the full bundle (skill, tools, templates, MCP server, plugin manifest) into detected Claude Code, Codex, and OpenCode dirs and scaffold `job-search/` |
 | `npx placementkit mcp` | Start the local stdio MCP server directly (zero stdout noise before JSON-RPC) |
 | `npx placementkit doctor` | Check Node.js version, optional Poppler/TeX/Bun availability, detected agent dirs, and `job-search/` status |
 | `npx placementkit portals [args...]` | Delegate to `tools/portal-manager.js` (`list`, `audit`, `install`, `enable`, `disable`, `create`) |
 | `npx placementkit validate [args...]` | Run `tools/validate-pkg.js` package and link checks |
-| `npx placementkit --help` / `-h` | Show CLI usage |
-| `npx placementkit --version` / `-v` | Print package version |
+| `npx placementkit --help` / `-h` / `help` | Show CLI usage |
+| `npx placementkit --version` / `-v` / `version` | Print package version |
+
+Nothing is written by `list`, `agents`, `find`, `show`, `prompt`, `help`, or opening the picker. Non-interactive `add` writes to the current project only, refuses home directories, filesystem roots, symlinked path segments, and existing skill directories, and deduplicates shared destinations such as `.agents/skills`.
 
 ## MCP server setup
 
@@ -136,8 +190,10 @@ All diagnostics go to `stderr`; `stdout` carries newline-delimited JSON-RPC 2.0 
   - `upskill-plan.md`
   - `web-research-and-safety.md`
 - `skill/agents/` — portable read-only subagent briefs (`posting-fetcher.md`, `posting-scorer.md`, `application-reviewer.md`)
+- `lib/catalog.js` & `lib/agents-registry.js` — validated catalog of 3 field kits, 10 modular skills, and 33 built-in agent targets
+- `kits.json` & `skills/` — modular `pk-*` skills and `skills/index.json` for selective installation and chat prompts
+- `plugin.json` & `.claude-plugin/plugin.json` — plugin manifests for plugin-capable hosts
 - `mcp/server.js` — zero-dependency stdio MCP server exposing placementkit's local tools
-- `.claude-plugin/plugin.json` — plugin manifest for plugin-capable hosts
 - `templates/` — starter workspace files (`profile.md`, `applications.md`, `applications.csv`, `search-queries.md`) plus reusable docs templates (`cv/main.tex`, `cover-letter/cover.tex`, `application-outcome.md`, `custom-template.md`, `portal-skill.md`, `salary-data.example.json`, `documents-readme.md`)
 - `tools/` — zero-dependency Node.js 18+ CLI helpers installed right beside the skill
 
@@ -178,7 +234,7 @@ All helpers run with `node <skill-dir>/tools/<name>.js` (most accept `--root <wo
 ## Requirements
 
 - **Core:** Node.js 18+ (zero external npm dependencies)
-- **Agent:** One of Claude Code, Codex, or OpenCode
+- **Agent:** Any of the 33 built-in coding-agent targets for modular skills (`npx placementkit agents`), or Claude Code / Codex / OpenCode for the full bundle + MCP installer
 - **Optional:**
   - LaTeX (`lualatex` / `xelatex` / `pdflatex`, e.g. TeX Live or MiKTeX) to compile the starter CV and cover letter templates, or Typst if you register a custom `.typ` template
   - Poppler (`pdftotext` and `pdfinfo`) for `verify-pdf.js` and `verify-layout.js` — both degrade gracefully if Poppler is not installed

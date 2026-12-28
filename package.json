@@ -15,7 +15,11 @@
   },
   "files": [
     "bin",
+    "lib",
     "skill",
+    "skills",
+    "kits.json",
+    "plugin.json",
     "tools",
     "templates",
     "mcp",
@@ -23,6 +27,15 @@
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soumyachk101/placementkit.git"
+  },
+  "homepage": "https://github.com/soumyachk101/placementkit",
+  "bugs": {
+    "url": "https://github.com/soumyachk101/placementkit/issues"
+  },
+  "author": "Soumya Chakraborty",
   "keywords": [
     "ai-agent",
     "job-search",

@@ -28,9 +28,9 @@ jobs:
         run: npm test
 
       - name: Validate package metadata and links
-        run: node tools/validate-pkg.js
+        run: node tools/validate-pkg.js --strict
 
-      - name: Smoke test installer across isolated agent directories
+      - name: Smoke test installer and catalog CLI across isolated directories
         shell: bash
         run: |
           set -euo pipefail
@@ -46,7 +46,7 @@ jobs:
           (
             cd "$TMP_DIR/work"
             HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
-              node "$GITHUB_WORKSPACE/bin/install.js"
+              node "$GITHUB_WORKSPACE/bin/install.js" install
           )
 
           for base in \
@@ -63,6 +63,24 @@ jobs:
           test -f "$TMP_DIR/work/job-search/profile.md"
           test -f "$TMP_DIR/work/job-search/applications.csv"
 
+          (
+            cd "$TMP_DIR/work"
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" list >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" agents >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" find resume >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" show discover >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" prompt pk-setup >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" add discover --agent codex,cursor --dry-run >/dev/null
+            test ! -e "$TMP_DIR/work/.codex"
+            test ! -e "$TMP_DIR/work/.cursor"
+          )
+
       - name: Check npm pack contents
         shell: bash
         run: |
@@ -71,6 +89,14 @@ jobs:
           printf '%s\n' "$PACK_OUT"
           for expected in \
             "bin/install.js" \
+            "lib/catalog.js" \
+            "lib/agents-registry.js" \
+            "skills/index.json" \
+            "skills/pk-setup/SKILL.md" \
+            "kits.json" \
+            "plugin.json" \
+            ".claude-plugin/plugin.json" \
+            "mcp/server.js" \
             "skill/SKILL.md" \
             "skill/agents/posting-fetcher.md" \
             "skill/agents/posting-scorer.md" \
