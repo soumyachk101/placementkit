@@ -212,7 +212,7 @@ test("validates root plugin.json JSON, name, and Soumya author when present", ()
     writeFile(
       dir,
       "plugin.json",
-      JSON.stringify({ name: "placementkit", version: "0.3.0", author: { name: "Soumya Chakraborty" } })
+      JSON.stringify({ name: "placementkit", version: "1.0.0", author: { name: "Soumya Chakraborty" } })
     );
     assert.equal(validateRepo({ root: dir }).ok, true);
 

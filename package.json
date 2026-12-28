@@ -1,7 +1,7 @@
 {
   "name": "placementkit",
-  "version": "0.3.0",
-  "description": "AI job search skill, plugin, and MCP server for students and grads: portal search, portal plugin manager, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, email/pipeline sync guides, .xlsx salary import, and upskill planning. Works with Claude Code, Codex, and OpenCode.",
+  "version": "1.0.0",
+  "description": "Placement Kit skill, plugin, and MCP server for students and grads: portal search, portal plugin manager, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, email/pipeline sync guides, .xlsx salary import, and upskill planning. Works with Claude Code, Codex, and OpenCode.",
   "bin": {
     "placementkit": "bin/install.js"
   },
