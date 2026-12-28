@@ -16,7 +16,7 @@ const {
 } = require("../tools/rank-state");
 
 test("computeOverallScore rounds exact decimal weights half-up", () => {
-  // 50*0.30 + 50*0.25 + 60*0.15 + 76.67... wait: exact 59.5 -> 60 (Good Fit)
+  // 60*0.30 + 58*0.25 + 60*0.15 + 60*0.30 = 18 + 14.5 + 9 + 18 = 59.5 -> 60 (Good Fit)
   assert.equal(computeOverallScore({ technical: 60, experience: 58, behavioral: 60, career: 60 }), 60);
   // 50*0.30 + 50*0.25 + 100*0.15 + 60*0.30 = 15 + 12.5 + 15 + 18 = 60.5 -> 61
   assert.equal(computeOverallScore({ technical: 50, experience: 50, behavioral: 100, career: 60 }), 61);

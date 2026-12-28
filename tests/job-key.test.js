@@ -11,7 +11,7 @@ const { auditState, isCanonical, makeKey, slugify } = require("../tools/job-key"
 test("slugify folds Latin specials and keeps C++ / C# distinct", () => {
   assert.equal(slugify("Ørsted A/S"), "orsted-a-s");
   assert.equal(slugify("Mærsk"), "maersk");
-  assert.equal(slugify("C++ Dev"), "cplus-dev".replace("cplus", "cplusplus"));
+  assert.equal(slugify("C++ Dev"), "cplusplus-dev");
   assert.notEqual(slugify("C# Dev"), slugify("C Dev"));
 });
 

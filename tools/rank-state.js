@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * [INPUT]: depends on node:fs, node:path, ./lib/fs-utils
- * [OUTPUT]: exports computeOverallScore, verdictBand, companyKey, listCandidates, sweepDeadlines, applyResults
+ * [OUTPUT]: exports WEIGHTS, BANDS, computeOverallScore, verdictBand, companyKey, listCandidates, sweepDeadlines, applyResults
  * [POS]: state manager for fit ranking, deadline sweeps, retry floors, and prior-company signals
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */

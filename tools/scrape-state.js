@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * [INPUT]: depends on node:fs, node:path, ./job-key, ./lib/fs-utils
- * [OUTPUT]: exports loadState, selectCandidates, storeJobs, countHistory; CLI for scrape dedup and storage
+ * [OUTPUT]: exports loadSeenState, trackerPairSet, selectCandidates, storeJobs, countHistory; CLI for scrape dedup and storage
  * [POS]: keeps job-search/seen-jobs.json out of model context during portal searches
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
