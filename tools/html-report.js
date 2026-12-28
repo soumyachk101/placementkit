@@ -629,20 +629,35 @@ function expandHome(inputPath) {
   return inputPath;
 }
 
+const MAX_SYMLINK_DEPTH = 20;
+
 function isSafeHtmlOutputPath(outPath) {
   const expanded = expandHome(String(outPath ?? ""));
   if (!expanded.toLowerCase().endsWith(".html")) return false;
-  const resolved = resolveRealAncestor(expanded);
-  if (!resolved.toLowerCase().endsWith(".html")) return false;
-  if (isSymlink(expanded)) {
+
+  let current = path.resolve(expanded);
+  const seen = new Set();
+
+  for (let depth = 0; depth <= MAX_SYMLINK_DEPTH; depth++) {
+    const realParent = resolveRealAncestor(path.dirname(current));
+    const canonical = path.join(realParent, path.basename(current));
+    if (seen.has(canonical)) return false;
+    seen.add(canonical);
+
+    if (!isSymlink(canonical)) {
+      return resolveRealAncestor(canonical).toLowerCase().endsWith(".html");
+    }
+    if (depth === MAX_SYMLINK_DEPTH) return false;
+
+    let rawTarget;
     try {
-      const linkTarget = path.resolve(path.dirname(path.resolve(expanded)), fs.readlinkSync(expanded));
-      if (!resolveRealAncestor(linkTarget).toLowerCase().endsWith(".html")) return false;
+      rawTarget = fs.readlinkSync(canonical);
     } catch {
       return false;
     }
+    current = path.resolve(realParent, rawTarget);
   }
-  return true;
+  return false;
 }
 
 function parseArgs(argv) {

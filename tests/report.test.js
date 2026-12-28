@@ -173,3 +173,59 @@ test("html-report escapes HTML, restricts links to http(s), includes footer, and
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("html-report rejects chained dangling symlinks, cycles, and chains deeper than 20 hops", () => {
+  const root = makeWorkspace();
+  try {
+    const dirA = path.join(root, "dirA");
+    const dirB = path.join(root, "dirB");
+    fs.mkdirSync(dirA, { recursive: true });
+    fs.mkdirSync(dirB, { recursive: true });
+
+    // Chained dangling symlink: a.html -> b.html -> target.txt
+    const targetTxt = path.join(root, "target.txt");
+    const linkB = path.join(root, "b.html");
+    const linkA = path.join(root, "a.html");
+    fs.symlinkSync(targetTxt, linkB);
+    fs.symlinkSync(linkB, linkA);
+    assert.equal(htmlReport.isSafeHtmlOutputPath(linkA), false);
+
+    const cliBlocked = spawnSync(process.execPath, [HTML_BIN, "--root", root, "--out", linkA], {
+      encoding: "utf8",
+    });
+    assert.equal(cliBlocked.status, 2);
+    assert.equal(fs.existsSync(targetTxt), false);
+
+    // Relative cross-directory dangling chain: dirA/x.html -> ../dirB/y.html -> target.txt
+    fs.symlinkSync("../target.txt", path.join(dirB, "y.html"));
+    fs.symlinkSync("../dirB/y.html", path.join(dirA, "x.html"));
+    assert.equal(htmlReport.isSafeHtmlOutputPath(path.join(dirA, "x.html")), false);
+
+    // Cycle: loop1.html -> loop2.html -> loop1.html
+    const loop1 = path.join(root, "loop1.html");
+    const loop2 = path.join(root, "loop2.html");
+    fs.symlinkSync(loop2, loop1);
+    fs.symlinkSync(loop1, loop2);
+    assert.equal(htmlReport.isSafeHtmlOutputPath(loop1), false);
+
+    // Depth > 20 rejected
+    const finalHtml = path.join(root, "final.html");
+    fs.writeFileSync(finalHtml, "<html/>", "utf8");
+    let prev = finalHtml;
+    for (let i = 0; i <= 20; i++) {
+      const next = path.join(root, `hop-${i}.html`);
+      fs.symlinkSync(prev, next);
+      prev = next;
+    }
+    assert.equal(htmlReport.isSafeHtmlOutputPath(prev), false);
+
+    // Valid short chain ending at .html accepted
+    const okB = path.join(root, "ok-b.html");
+    const okA = path.join(root, "ok-a.html");
+    fs.symlinkSync(finalHtml, okB);
+    fs.symlinkSync(okB, okA);
+    assert.equal(htmlReport.isSafeHtmlOutputPath(okA), true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

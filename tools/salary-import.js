@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * [INPUT]: depends on node:fs, node:path, ./lib/fs-utils (parseCsvRows, stripBom, workspacePaths, writeJsonAtomic)
- * [OUTPUT]: exports CSV/TSV delimiter detection, numeric parsing, column pairing, row import, and CLI runner
- * [POS]: zero-dependency importer converting CSV/TSV salary exports into job-search/salary-data.json
+ * [INPUT]: depends on node:fs, node:path, ./lib/fs-utils (parseCsvRows, stripBom, workspacePaths, writeJsonAtomic), ./lib/xlsx-reader (isOle2Buffer, isXlsxBuffer, readXlsx)
+ * [OUTPUT]: exports CSV/TSV/XLSX parsing, delimiter detection, numeric parsing, column pairing, row/sheet import, and CLI runner
+ * [POS]: zero-dependency importer converting CSV/TSV/XLSX salary exports into job-search/salary-data.json
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 "use strict";
@@ -15,6 +15,7 @@ const {
   workspacePaths,
   writeJsonAtomic,
 } = require("./lib/fs-utils");
+const { isOle2Buffer, isXlsxBuffer, readXlsx } = require("./lib/xlsx-reader");
 
 const COMPANY_PATTERNS = new Set([
   "company",
@@ -420,6 +421,22 @@ function parseRowsToCompanies(rows) {
   return { companies, warnings };
 }
 
+function parseSheetsToCompanies(sheets) {
+  const companies = [];
+  const warnings = [];
+  const multi = sheets.length > 1;
+  for (const sheet of sheets) {
+    const hasContent = sheet.rows.some((row) => row.some((cell) => String(cell ?? "").trim() !== ""));
+    if (!hasContent) continue;
+    const result = parseRowsToCompanies(sheet.rows);
+    for (const entry of result.companies) companies.push(entry);
+    for (const warning of result.warnings) {
+      warnings.push(multi ? `[${sheet.name}] ${warning}` : warning);
+    }
+  }
+  return { companies, warnings };
+}
+
 function buildDataset(companies, { source, baseline = 100, baselineDesc = null }) {
   if (!Number.isFinite(baseline)) {
     throw new Error("--baseline must be a finite number");
@@ -483,7 +500,7 @@ function parseArgs(argv) {
 
 function usageText() {
   return [
-    "Usage: node tools/salary-import.js <input.csv|tsv> [options]",
+    "Usage: node tools/salary-import.js <input.csv|tsv|xlsx> [options]",
     "",
     "Options:",
     "  --output <path>       Output JSON path (default: <root>/job-search/salary-data.json)",
@@ -520,24 +537,40 @@ function main(argv = process.argv.slice(2)) {
     return 1;
   }
 
-  let text;
-  try {
-    text = UTF8_FATAL.decode(fs.readFileSync(inputPath));
-  } catch {
-    process.stderr.write(`Error: ${inputPath} is not valid UTF-8 text.\n`);
-    return 1;
+  const rawBytes = fs.readFileSync(inputPath);
+  const ext = path.extname(inputPath).toLowerCase();
+  let companies;
+  let warnings;
+
+  if (ext === ".xlsx" || ext === ".xls" || isXlsxBuffer(rawBytes) || isOle2Buffer(rawBytes)) {
+    try {
+      const { sheets } = readXlsx(rawBytes);
+      ({ companies, warnings } = parseSheetsToCompanies(sheets));
+    } catch (err) {
+      process.stderr.write(`Error: ${err.message}\n`);
+      return 1;
+    }
+  } else {
+    let text;
+    try {
+      text = UTF8_FATAL.decode(rawBytes);
+    } catch {
+      process.stderr.write(`Error: ${inputPath} is not valid UTF-8 text.\n`);
+      return 1;
+    }
+
+    let delimiter;
+    try {
+      delimiter = detectDelimiter(text, inputPath, opts.delimiter);
+    } catch (err) {
+      process.stderr.write(`Error: ${err.message}\n`);
+      return 1;
+    }
+
+    const rows = parseDelimitedRows(text, delimiter);
+    ({ companies, warnings } = parseRowsToCompanies(rows));
   }
 
-  let delimiter;
-  try {
-    delimiter = detectDelimiter(text, inputPath, opts.delimiter);
-  } catch (err) {
-    process.stderr.write(`Error: ${err.message}\n`);
-    return 1;
-  }
-
-  const rows = parseDelimitedRows(text, delimiter);
-  const { companies, warnings } = parseRowsToCompanies(rows);
   for (const warning of warnings) {
     process.stderr.write(`Warning: ${warning}\n`);
   }
@@ -575,6 +608,7 @@ module.exports = {
   stripTypePatterns,
   detectColumnType,
   parseRowsToCompanies,
+  parseSheetsToCompanies,
   buildDataset,
   main,
 };
