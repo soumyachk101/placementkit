@@ -1,6 +1,6 @@
 /**
  * [INPUT]: depends on node:assert/strict, node:child_process, node:fs, node:os, node:path, node:test, and tools/validate-pkg.js
- * [OUTPUT]: verifies package metadata, LICENSE, SKILL.md frontmatter, markdown links, .gitignore, upstream scan, portal manifests, and CLI exit codes
+ * [OUTPUT]: verifies package metadata, branding, plugin.json, LICENSE, SKILL.md frontmatter, markdown links, .gitignore, upstream scan, portal manifests, and CLI exit codes
  * [POS]: automated regression test suite for tools/validate-pkg.js
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -191,6 +191,94 @@ test("detects broken relative markdown links in skill/ and README.md", () => {
   });
 });
 
+test("detects broken relative markdown links inside skills/ when present", () => {
+  withFixture((dir) => {
+    writeFile(
+      dir,
+      "skills/pk-setup/SKILL.md",
+      "# pk-setup\n\nValid [guide](../../skill/references/guide.md) and [bad](missing.md) and [escape](../../../../etc/passwd).\n"
+    );
+    const report = validateRepo({ root: dir });
+    assert.equal(report.ok, false);
+    const linkErrors = report.errors.filter((e) => e.check === "links");
+    assert.equal(linkErrors.length, 2);
+    assert.ok(linkErrors.some((e) => e.file === "skills/pk-setup/SKILL.md" && e.message.includes("missing.md")));
+    assert.ok(linkErrors.some((e) => e.file === "skills/pk-setup/SKILL.md" && e.message.includes("escapes")));
+  });
+});
+
+test("validates root plugin.json JSON, name, and Soumya author when present", () => {
+  withFixture((dir) => {
+    writeFile(
+      dir,
+      "plugin.json",
+      JSON.stringify({ name: "placementkit", version: "0.3.0", author: { name: "Soumya Chakraborty" } })
+    );
+    assert.equal(validateRepo({ root: dir }).ok, true);
+
+    writeFile(dir, "plugin.json", "{not-json");
+    let report = validateRepo({ root: dir });
+    assert.equal(report.ok, false);
+    assert.match(report.errors.find((e) => e.check === "plugin").message, /invalid JSON/);
+
+    writeFile(
+      dir,
+      "plugin.json",
+      JSON.stringify({ name: "wrong-name", author: { name: "" } })
+    );
+    report = validateRepo({ root: dir });
+    const msgs = report.errors.filter((e) => e.check === "plugin").map((e) => e.message).join("\n");
+    assert.match(msgs, /expected name "placementkit"/);
+    assert.match(msgs, /missing non-empty author\.name/);
+
+    writeFile(
+      dir,
+      "plugin.json",
+      JSON.stringify({ name: "placementkit", author: { name: "Other Author" } })
+    );
+    report = validateRepo({ root: dir });
+    assert.match(
+      report.errors.find((e) => e.check === "plugin").message,
+      /expected author "Soumya Chakraborty"/
+    );
+  });
+});
+
+test("checks package.json author, repository, and homepage for upstream references", () => {
+  withFixture((dir) => {
+    const basePkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    writeFile(
+      dir,
+      "package.json",
+      JSON.stringify({
+        ...basePkg,
+        author: { name: "Soumya Chakraborty" },
+        repository: { type: "git", url: "https://github.com/soumyachk101/placementkit.git" },
+        homepage: "https://github.com/soumyachk101/placementkit",
+      })
+    );
+    assert.equal(validateRepo({ root: dir }).ok, true);
+
+    writeFile(
+      dir,
+      "package.json",
+      JSON.stringify({
+        ...basePkg,
+        author: "Mads Lorentzen",
+        repository: { type: "git", url: "https://github.com/madslorentzen/ai-job-search.git" },
+        homepage: "https://ko-fi.com/example",
+      })
+    );
+    const report = validateRepo({ root: dir });
+    assert.equal(report.ok, false);
+    const msgs = report.errors.filter((e) => e.check === "package").map((e) => e.message).join("\n");
+    assert.match(msgs, /author contains forbidden upstream reference "Mads Lorentzen"/);
+    assert.match(msgs, /repository contains forbidden upstream reference "ai-job-search"/);
+    assert.match(msgs, /repository contains forbidden upstream reference "Mads Lorentzen"/);
+    assert.match(msgs, /homepage contains forbidden upstream reference "ko-fi"/);
+  });
+});
+
 test("detects missing .gitignore entries and negation bypass rules", () => {
   withFixture((dir) => {
     writeFile(
@@ -222,6 +310,9 @@ test("detects upstream references while respecting exclusions and word boundarie
     writeFile(dir, "skill/references/guide.md", "See ai-job-search and ko-fi.\n");
     writeFile(dir, "bin/install.js", "// uses mcp__claude_ai_gmail\n");
     writeFile(dir, "mcp/index.js", "// community-portals note\n");
+    writeFile(dir, "lib/catalog.js", "// notion-sync helper\n");
+    writeFile(dir, "skills/pk-sync/SKILL.md", "Use gmail-sync here.\n");
+    writeFile(dir, "plugin.json", JSON.stringify({ name: "placementkit", author: { name: "Soumya Chakraborty" }, homepage: "https://ko-fi.com/x" }));
     writeFile(dir, ".claude-plugin/plugin.json", '{"author":"Mads Lorentzen"}\n');
     report = validateRepo({ root: dir });
     assert.equal(report.ok, false);
@@ -230,6 +321,9 @@ test("detects upstream references while respecting exclusions and word boundarie
     assert.ok(upstreamErrors.some((e) => e.message.includes("ko-fi")));
     assert.ok(upstreamErrors.some((e) => e.message.includes("mcp__")));
     assert.ok(upstreamErrors.some((e) => e.message.includes("community-portals")));
+    assert.ok(upstreamErrors.some((e) => e.file.startsWith("lib/catalog.js:") && e.message.includes("notion-sync")));
+    assert.ok(upstreamErrors.some((e) => e.file.startsWith("skills/pk-sync/SKILL.md:") && e.message.includes("gmail-sync")));
+    assert.ok(upstreamErrors.some((e) => e.file.startsWith("plugin.json:") && e.message.includes("ko-fi")));
     assert.ok(upstreamErrors.some((e) => e.message.includes("Mads Lorentzen")));
   });
 });

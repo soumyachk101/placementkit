@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "placementkit",
+  "version": "0.3.0",
+  "description": "AI job search toolkit and MCP server for students and new grads: 10 modular skills in 3 field kits for discovery, applications, and tracking.",
+  "author": {
+    "name": "Soumya Chakraborty"
+  },
+  "repository": "https://github.com/soumyachk101/placementkit",
+  "keywords": [
+    "placementkit",
+    "job search",
+    "agent skills",
+    "mcp server",
+    "resume tailoring",
+    "interview prep"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "placementkit",
+        "shortDescription": "10 modular job-search skills in 3 field kits",
+        "longDescription": "AI job search toolkit and MCP server for students and new grads: 10 modular skills in 3 field kits covering role discovery, portal safety checks, fit ranking, honest CV and cover letter tailoring, salary benchmarking, interview prep, outcome tracking, upskill planning, and state sync.",
+        "developerName": "Soumya Chakraborty",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/soumyachk101/placementkit",
+        "defaultPrompt": [
+          "Set up my placementkit profile and rank these target roles.",
+          "Tailor my CV and cover letter honestly for this job posting.",
+          "Prep me for this interview and update my application tracker."
+        ]
+      }
+    }
+  }
+}

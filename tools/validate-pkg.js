@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on node:fs, node:path, and tools/lib/fs-utils.js
  * [OUTPUT]: exports validateRepo, parseFrontmatter, extractRelativeLinks, formatReport, parseCliArgs, main, and validation constants
- * [POS]: package-launch integrity checker under tools/ invoked by npm CI and local validation
+ * [POS]: package-launch integrity checker under tools/ verifying metadata, branding, plugin.json, links, ignore rules, and upstream leaks
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 "use strict";
@@ -39,13 +39,19 @@ const REQUIRED_GITIGNORE_RULES = [
 
 const SCAN_TARGETS = [
   "README.md",
+  "lib",
   "skill",
+  "skills",
   "tools",
   "templates",
   "mcp",
   "bin",
+  "plugin.json",
   ".claude-plugin",
 ];
+
+const PACKAGE_BRANDING_FIELDS = ["author", "repository", "homepage"];
+const EXPECTED_AUTHOR_NAME = "Soumya Chakraborty";
 
 const SCAN_EXCLUDES = new Set([
   "LICENSE",
@@ -75,7 +81,7 @@ const FORBIDDEN_PATTERNS = [
   { label: "ai-job-search", regex: /ai-job-search/i },
   { label: "community-portals", regex: /community-portals/i },
   { label: "ko-fi", regex: /ko-fi/i },
-  { label: "Mads Lorentzen", regex: /mads\s+lorentzen/i },
+  { label: "Mads Lorentzen", regex: /mads\s*lorentzen/i },
   { label: "Mads", regex: /\bmads\b/i },
   { label: "Lorentzen", regex: /\blorentzen\b/i },
   { label: "mcp__", regex: /mcp__/i },
@@ -139,6 +145,67 @@ function checkLifecycleScripts(pkg, relFile, checkName, collector) {
   }
 }
 
+function findForbiddenPatterns(text) {
+  const hits = [];
+  for (const pattern of FORBIDDEN_PATTERNS) {
+    if (pattern.regex.test(text)) hits.push(pattern.label);
+  }
+  return hits;
+}
+
+function collectMetadataValues(value, out = []) {
+  if (typeof value === "string") {
+    out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectMetadataValues(item, out);
+  } else if (value && typeof value === "object") {
+    for (const item of Object.values(value)) collectMetadataValues(item, out);
+  }
+  return out;
+}
+
+function checkPackageBranding(pkg, collector) {
+  for (const field of PACKAGE_BRANDING_FIELDS) {
+    if (!(field in pkg)) continue;
+    for (const text of collectMetadataValues(pkg[field])) {
+      for (const label of findForbiddenPatterns(text)) {
+        collector.addError("package", "package.json", `${field} contains forbidden upstream reference "${label}"`);
+      }
+    }
+  }
+}
+
+function extractAuthorName(author) {
+  if (typeof author === "string") return author.trim();
+  if (author && typeof author === "object" && !Array.isArray(author) && typeof author.name === "string") {
+    return author.name.trim();
+  }
+  return "";
+}
+
+function checkPluginJson(rootDir, collector) {
+  const checkName = "plugin";
+  collector.ensureCheck(checkName);
+  const pluginPath = path.join(rootDir, "plugin.json");
+  if (!fs.existsSync(pluginPath)) return;
+  let plugin;
+  try {
+    plugin = parseJsonObject(pluginPath);
+  } catch (err) {
+    collector.addError(checkName, "plugin.json", `invalid JSON: ${err.message}`);
+    return;
+  }
+  if (plugin.name !== "placementkit") {
+    collector.addError(checkName, "plugin.json", `expected name "placementkit", got ${JSON.stringify(plugin.name)}`);
+  }
+  const authorName = extractAuthorName(plugin.author);
+  if (!authorName) {
+    collector.addError(checkName, "plugin.json", "missing non-empty author.name");
+  } else if (authorName !== EXPECTED_AUTHOR_NAME) {
+    collector.addError(checkName, "plugin.json", `expected author "${EXPECTED_AUTHOR_NAME}", got ${JSON.stringify(authorName)}`);
+  }
+}
+
 function checkPackageJson(rootDir, collector) {
   const checkName = "package";
   collector.ensureCheck(checkName);
@@ -147,7 +214,6 @@ function checkPackageJson(rootDir, collector) {
     collector.addError(checkName, "package.json", "missing package.json");
     return;
   }
-
   let pkg;
   try {
     pkg = parseJsonObject(pkgPath);
@@ -155,105 +221,54 @@ function checkPackageJson(rootDir, collector) {
     collector.addError(checkName, "package.json", `invalid JSON: ${err.message}`);
     return;
   }
-
   if (pkg.name !== "placementkit") {
-    collector.addError(
-      checkName,
-      "package.json",
-      `expected name "placementkit", got ${JSON.stringify(pkg.name)}`
-    );
+    collector.addError(checkName, "package.json", `expected name "placementkit", got ${JSON.stringify(pkg.name)}`);
   }
   if (pkg.license !== "MIT") {
-    collector.addError(
-      checkName,
-      "package.json",
-      `expected license "MIT", got ${JSON.stringify(pkg.license)}`
-    );
+    collector.addError(checkName, "package.json", `expected license "MIT", got ${JSON.stringify(pkg.license)}`);
   }
-  if (
-    !pkg.engines ||
-    typeof pkg.engines !== "object" ||
-    typeof pkg.engines.node !== "string" ||
-    !pkg.engines.node.trim()
-  ) {
-    collector.addError(
-      checkName,
-      "package.json",
-      "missing non-empty engines.node requirement"
-    );
+  if (!pkg.engines || typeof pkg.engines !== "object" || typeof pkg.engines.node !== "string" || !pkg.engines.node.trim()) {
+    collector.addError(checkName, "package.json", "missing non-empty engines.node requirement");
   }
-
   const binEntries = [];
   if (typeof pkg.bin === "string") {
     binEntries.push(["placementkit", pkg.bin]);
   } else if (pkg.bin && typeof pkg.bin === "object" && !Array.isArray(pkg.bin)) {
-    for (const [cmd, target] of Object.entries(pkg.bin)) {
-      binEntries.push([cmd, target]);
-    }
+    binEntries.push(...Object.entries(pkg.bin));
   }
   if (binEntries.length === 0) {
     collector.addError(checkName, "package.json", "missing bin entry");
   } else {
     for (const [cmd, target] of binEntries) {
       if (typeof target !== "string" || !target.trim()) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `bin.${cmd} must be a non-empty relative path`
-        );
+        collector.addError(checkName, "package.json", `bin.${cmd} must be a non-empty relative path`);
         continue;
       }
       const resolved = path.resolve(rootDir, target);
       if (!isWithinRoot(rootDir, resolved)) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `bin.${cmd} escapes package root: ${target}`
-        );
+        collector.addError(checkName, "package.json", `bin.${cmd} escapes package root: ${target}`);
       } else if (!fs.existsSync(resolved)) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `bin.${cmd} target does not exist: ${target}`
-        );
+        collector.addError(checkName, "package.json", `bin.${cmd} target does not exist: ${target}`);
       }
     }
   }
-
   if (!Array.isArray(pkg.files) || pkg.files.length === 0) {
-    collector.addError(
-      checkName,
-      "package.json",
-      "files must be a non-empty array of package paths"
-    );
+    collector.addError(checkName, "package.json", "files must be a non-empty array of package paths");
   } else {
     for (const entry of pkg.files) {
       if (typeof entry !== "string" || !entry.trim()) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `invalid files entry: ${JSON.stringify(entry)}`
-        );
+        collector.addError(checkName, "package.json", `invalid files entry: ${JSON.stringify(entry)}`);
         continue;
       }
-      const cleaned = entry.replace(/\/+$/, "");
-      const resolved = path.resolve(rootDir, cleaned);
+      const resolved = path.resolve(rootDir, entry.replace(/\/+$/, ""));
       if (!isWithinRoot(rootDir, resolved)) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `files entry escapes package root: ${entry}`
-        );
+        collector.addError(checkName, "package.json", `files entry escapes package root: ${entry}`);
       } else if (!fs.existsSync(resolved)) {
-        collector.addError(
-          checkName,
-          "package.json",
-          `files entry does not exist: ${entry}`
-        );
+        collector.addError(checkName, "package.json", `files entry does not exist: ${entry}`);
       }
     }
   }
-
+  checkPackageBranding(pkg, collector);
   checkLifecycleScripts(pkg, "package.json", checkName, collector);
 }
 
@@ -490,9 +505,10 @@ function checkSkillAndLinks(rootDir, collector) {
   const mdFiles = [];
   const readmePath = path.join(rootDir, "README.md");
   if (fs.existsSync(readmePath)) mdFiles.push(readmePath);
-  const skillDir = path.join(rootDir, "skill");
-  if (fs.existsSync(skillDir)) {
-    for (const filePath of walkFiles(skillDir)) {
+  for (const dirName of ["skill", "skills"]) {
+    const dirPath = path.join(rootDir, dirName);
+    if (!fs.existsSync(dirPath)) continue;
+    for (const filePath of walkFiles(dirPath)) {
       if (filePath.toLowerCase().endsWith(".md")) mdFiles.push(filePath);
     }
   }
@@ -639,14 +655,12 @@ function checkUpstreamLeaks(rootDir, collector) {
 
     const lines = stripBom(buf.toString("utf8")).replace(/\r\n/g, "\n").split("\n");
     for (let i = 0; i < lines.length; i++) {
-      for (const pattern of FORBIDDEN_PATTERNS) {
-        if (pattern.regex.test(lines[i])) {
-          collector.addError(
-            checkName,
-            `${relFile}:${i + 1}`,
-            `forbidden upstream reference "${pattern.label}" found`
-          );
-        }
+      for (const label of findForbiddenPatterns(lines[i])) {
+        collector.addError(
+          checkName,
+          `${relFile}:${i + 1}`,
+          `forbidden upstream reference "${label}" found`
+        );
       }
     }
   }
@@ -694,6 +708,7 @@ function validateRepo(options = {}) {
   const collector = createCollector();
 
   checkPackageJson(rootDir, collector);
+  checkPluginJson(rootDir, collector);
   checkLicense(rootDir, collector);
   checkSkillAndLinks(rootDir, collector);
   checkGitignore(rootDir, collector);
