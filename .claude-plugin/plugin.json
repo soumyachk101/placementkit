@@ -1,0 +1,20 @@
+{
+  "name": "placementkit",
+  "version": "1.0.0",
+  "description": "Placement Kit toolkit for students and new grads: profile setup, portal search, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, salary benchmarking, and upskill planning.",
+  "license": "MIT",
+  "author": {
+    "name": "Soumya Chakraborty"
+  },
+  "repository": "https://github.com/soumyachk101/placementkit",
+  "homepage": "https://github.com/soumyachk101/placementkit",
+  "skills": "./skill",
+  "mcpServers": {
+    "placementkit": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.js"
+      ]
+    }
+  }
+}

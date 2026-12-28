@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Validate package metadata and links
+        run: node tools/validate-pkg.js --strict
+
+      - name: Smoke test installer and catalog CLI across isolated directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          mkdir -p \
+            "$TMP_DIR/home/.claude" \
+            "$TMP_DIR/home/.codex" \
+            "$TMP_DIR/home/.config/opencode" \
+            "$TMP_DIR/work"
+
+          (
+            cd "$TMP_DIR/work"
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" install
+          )
+
+          for base in \
+            "$TMP_DIR/home/.claude/skills/placementkit" \
+            "$TMP_DIR/home/.codex/skills/placementkit" \
+            "$TMP_DIR/home/.config/opencode/skills/placementkit"; do
+            test -f "$base/SKILL.md"
+            test -f "$base/tools/validate-pkg.js"
+            test -f "$base/agents/posting-fetcher.md"
+            test -f "$base/agents/posting-scorer.md"
+            test -f "$base/agents/application-reviewer.md"
+          done
+
+          test -f "$TMP_DIR/work/job-search/profile.md"
+          test -f "$TMP_DIR/work/job-search/applications.csv"
+
+          (
+            cd "$TMP_DIR/work"
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" list >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" agents >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" find resume >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" show discover >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" prompt pk-setup >/dev/null
+            HOME="$TMP_DIR/home" USERPROFILE="$TMP_DIR/home" \
+              node "$GITHUB_WORKSPACE/bin/install.js" add discover --agent codex,cursor --dry-run >/dev/null
+            test ! -e "$TMP_DIR/work/.codex"
+            test ! -e "$TMP_DIR/work/.cursor"
+          )
+
+      - name: Check npm pack contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACK_OUT="$(npm pack --dry-run 2>&1)"
+          printf '%s\n' "$PACK_OUT"
+          for expected in \
+            "bin/install.js" \
+            "lib/catalog.js" \
+            "lib/agents-registry.js" \
+            "skills/index.json" \
+            "skills/pk-setup/SKILL.md" \
+            "kits.json" \
+            "plugin.json" \
+            ".claude-plugin/plugin.json" \
+            "mcp/server.js" \
+            "skill/SKILL.md" \
+            "skill/agents/posting-fetcher.md" \
+            "skill/agents/posting-scorer.md" \
+            "skill/agents/application-reviewer.md" \
+            "tools/validate-pkg.js" \
+            "README.md" \
+            "LICENSE"; do
+            printf '%s\n' "$PACK_OUT" | grep -qF "$expected"
+          done

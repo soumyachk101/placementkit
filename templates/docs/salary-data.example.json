@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "source": "Personal Benchmark Survey (Example)",
+    "index_baseline": 100,
+    "index_label": "Index",
+    "baseline_description": "Index 100 = median peer compensation (replace with your own survey or currency baseline)"
+  },
+  "companies": [
+    {
+      "company": "Example Software Inc",
+      "city": "Austin",
+      "categories": {
+        "all_employees": { "count": 240, "index": 104.5 },
+        "engineering": { "count": 95, "index": 108.2 }
+      }
+    },
+    {
+      "company": "Northwind Systems Ltd",
+      "city": "Berlin",
+      "categories": {
+        "all_employees": { "count": 150, "index": 99.4 },
+        "internships": { "count": 18, "index": 101.0 }
+      }
+    },
+    {
+      "company": "Harbor Labs Co",
+      "city": "Bengaluru",
+      "categories": {
+        "engineering": { "index": 112.0 }
+      }
+    }
+  ]
+}

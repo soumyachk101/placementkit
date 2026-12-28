@@ -1,2 +1,11 @@
 job-search/
 node_modules/
+salary-data.json
+reports/
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

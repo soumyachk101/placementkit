@@ -1,1 +1,54 @@
-{"bin":{"placementkit":"bin/install.js"},"description":"AI job search skill for students: profile, scrape, rank, apply, interview, outcome. One command installs the skill into Claude Code, Codex or OpenCode.","engines":{"node":">=18"},"files":["bin","skill","templates","README.md"],"keywords":["ai-agent","job-search","claude-code","codex","opencode","internship","resume"],"license":"MIT","name":"placementkit","version":"0.1.0"}
+{
+  "name": "placementkit",
+  "version": "1.0.0",
+  "description": "Placement Kit skill, plugin, and MCP server for students and grads: portal search, portal plugin manager, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, email/pipeline sync guides, .xlsx salary import, and upskill planning. Works with Claude Code, Codex, and OpenCode.",
+  "bin": {
+    "placementkit": "bin/install.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "validate": "node tools/validate-pkg.js",
+    "check": "npm test && node tools/validate-pkg.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "skill",
+    "skills",
+    "kits.json",
+    "plugin.json",
+    "tools",
+    "templates",
+    "mcp",
+    ".claude-plugin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soumyachk101/placementkit.git"
+  },
+  "homepage": "https://github.com/soumyachk101/placementkit",
+  "bugs": {
+    "url": "https://github.com/soumyachk101/placementkit/issues"
+  },
+  "author": "Soumya Chakraborty",
+  "keywords": [
+    "ai-agent",
+    "job-search",
+    "claude-code",
+    "codex",
+    "opencode",
+    "mcp",
+    "mcp-server",
+    "plugin",
+    "internship",
+    "resume",
+    "cover-letter",
+    "interview-prep"
+  ],
+  "license": "MIT"
+}
