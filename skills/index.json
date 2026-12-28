@@ -1,0 +1,54 @@
+{
+  "skills": [
+    {
+      "name": "pk-apply",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-interview",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-outcome",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-rank",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-safety",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-salary",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-scrape",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-setup",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-sync",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "pk-upskill",
+      "version": "0.3.0",
+      "files": ["SKILL.md"]
+    }
+  ]
+}

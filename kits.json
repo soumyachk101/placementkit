@@ -1,0 +1,17 @@
+[
+  {
+    "name": "discover",
+    "task": "Find, check, and rank roles that fit your real record.",
+    "skills": ["pk-setup", "pk-scrape", "pk-rank", "pk-safety"]
+  },
+  {
+    "name": "apply",
+    "task": "Tailor CVs, cover letters, and pay benchmarks honestly.",
+    "skills": ["pk-apply", "pk-salary"]
+  },
+  {
+    "name": "track",
+    "task": "Prep interviews, track outcomes, sync state, and close skill gaps.",
+    "skills": ["pk-interview", "pk-outcome", "pk-upskill", "pk-sync"]
+  }
+]
