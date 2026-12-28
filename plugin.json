@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "placementkit",
-  "version": "1.1.0",
+  "version": "1.0.1",
   "description": "Placement Kit toolkit and MCP server for students and new grads: 11 modular skills in 3 field kits for internship discovery, applications, and tracking.",
   "author": {
     "name": "Soumya Chakraborty"

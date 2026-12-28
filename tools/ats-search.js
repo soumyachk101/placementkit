@@ -37,7 +37,7 @@ const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 const MAX_SNIPPET_CHARS = 320;
-const USER_AGENT = "placementkit-internships/1.1";
+const USER_AGENT = "placementkit-internships/1.0.1";
 
 function validateSlug(slug) {
   const value = String(slug ?? "").trim();

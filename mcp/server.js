@@ -35,7 +35,7 @@ const { analyzeLayout, formatReport: formatLayoutReport, parsePdf } = require(".
 
 const PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const DEFAULT_PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "placementkit", version: "1.1.0" };
+const SERVER_INFO = { name: "placementkit", version: "1.0.1" };
 const MAX_FETCH_CHARS = 200_000;
 const MAX_LINE_BYTES = 10 * 1024 * 1024;
 const GUARD_MODES = new Set(["html", "text", "auto"]);
