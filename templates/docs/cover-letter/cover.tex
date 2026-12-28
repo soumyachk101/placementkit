@@ -1,0 +1,92 @@
+%% Standalone Cover Letter Template - [Company] - [Role]
+%% Uses standard LaTeX packages only; no custom .cls or bundled fonts required.
+%% Compiles out of the box with pdflatex, lualatex, or xelatex.
+%% Target length: 1 page, roughly 250-300 words across the body paragraphs.
+%% Keep date ranges ASCII (2025-2026, not --) and avoid em-dashes and emoji.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\ifx\directlua\undefined
+  \ifx\XeTeXversion\undefined
+    \usepackage[T1]{fontenc}
+  \fi
+\fi
+\usepackage[margin=0.85in]{geometry}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1E40AF}
+\definecolor{muted}{HTML}{4B5563}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage[
+  colorlinks=true,
+  urlcolor=accent,
+  linkcolor=accent,
+  pdftitle={Cover Letter - [YOUR_NAME] - [Company]},
+  pdfpagemode=UseNone
+]{hyperref}
+
+\pagestyle{empty}
+\urlstyle{same}
+\setlist[itemize]{leftmargin=1.35em, itemsep=3pt, topsep=4pt, parsep=0pt}
+
+\begin{document}
+
+% ============================================================
+%     HEADER
+% ============================================================
+
+{\LARGE\bfseries\color{accent} [YOUR NAME]}\par
+\vspace{3pt}
+{\small\color{muted}
+[City, Country] $\cdot$
+\href{mailto:you@example.com}{you@example.com} $\cdot$
+[+XX XXXXXXXXXX]\par
+\href{https://linkedin.com/in/your-handle}{\nolinkurl{https://linkedin.com/in/your-handle}} $\cdot$
+\href{https://github.com/your-handle}{\nolinkurl{https://github.com/your-handle}} $\cdot$
+\href{https://your-portfolio.example}{\nolinkurl{https://your-portfolio.example}}
+}\par
+\vspace{6pt}
+{\color{accent}\hrule height 1pt}
+\vspace{14pt}
+
+% ============================================================
+%     META AND SALUTATION
+% ============================================================
+
+{\color{muted}\today}\par
+\vspace{4pt}
+[Hiring Manager Name or Team]\\
+[Company Name]\\
+[City or Remote]\par
+\vspace{6pt}
+Dear [Hiring Manager / Team],
+
+% ============================================================
+%     BODY (target: 250-300 words total, forward-looking)
+% ============================================================
+
+% Opening (~45-55 words): name the role, where you saw it, your strongest angle, and why this team.
+[Name the role and where you found it. In two crisp sentences, state the concrete problem you want to help this team solve and the single piece of work from your record that makes you relevant right away.]
+
+% Forward-looking evidence (~100-125 words including bullets): what you will bring, backed by real proof.
+[Bridge directly to the posting's core priorities instead of recapping your resume. Introduce three specific things you built or shipped that map to the work ahead:]
+
+\begin{itemize}
+  \item \textbf{[Relevant proof 1]:} [One verified result with scope or numbers, plus how you would apply that approach in this role.]
+  \item \textbf{[Relevant proof 2]:} [A real project, PR, or internship task that directly matches a key technical requirement.]
+  \item \textbf{[Relevant proof 3]:} [Evidence of ownership, debugging, collaboration, or learning speed tied to a nice-to-have.]
+\end{itemize}
+
+% Company connection (~45-55 words): reference one verified product, feature, or engineering priority.
+[Explain why this company specifically, referencing a verified product detail, public engineering note, or team goal. Avoid generic praise and copied phrasing from the posting.]
+
+% Working style and availability (~40-50 words): concise close with practical timing.
+[Add one sentence on how you collaborate day to day and state your real availability (start date, internship duration, or exam window). Close with a direct line welcoming a conversation.]
+
+Kind regards,
+
+\vspace{10pt}
+\textbf{[YOUR NAME]}
+
+\end{document}
