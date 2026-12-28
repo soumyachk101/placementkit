@@ -27,6 +27,7 @@ const {
 const EXPECTED_SKILLS = [
   'pk-setup',
   'pk-scrape',
+  'pk-internships',
   'pk-rank',
   'pk-safety',
   'pk-apply',
@@ -38,7 +39,7 @@ const EXPECTED_SKILLS = [
 ];
 
 const EXPECTED_KITS = {
-  discover: ['pk-setup', 'pk-scrape', 'pk-rank', 'pk-safety'],
+  discover: ['pk-setup', 'pk-scrape', 'pk-internships', 'pk-rank', 'pk-safety'],
   apply: ['pk-apply', 'pk-salary'],
   track: ['pk-interview', 'pk-outcome', 'pk-upskill', 'pk-sync'],
 };

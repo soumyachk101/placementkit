@@ -68,6 +68,13 @@ test("install command installs full bundle into detected agents without overwrit
       "# MY REAL PROFILE\n"
     );
     assert.equal(fs.existsSync(path.join(cwd, "job-search", "applications.md")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "watchlist.json")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "cv", "main.tex")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "cover-letters", "cover.tex")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "templates", "cv")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "templates", "cover-letters")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "internships")), true);
+    assert.equal(fs.existsSync(path.join(cwd, "job-search", "email-sync")), true);
     assert.equal(fs.existsSync(path.join(cwd, "job-search", "documents", "applications")), true);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -97,10 +104,11 @@ test("list, agents, find, show, and prompt expose catalog discovery cleanly", ()
   for (const kit of ["discover", "apply", "track"]) {
     assert.match(listOut, new RegExp(`\\b${kit}\\b`));
   }
-  assert.match(listOut, /Modular skills \(10\)/);
+  assert.match(listOut, /Modular skills \(11\)/);
   for (const skill of [
     "pk-setup",
     "pk-scrape",
+    "pk-internships",
     "pk-rank",
     "pk-safety",
     "pk-apply",
@@ -149,7 +157,7 @@ test("list, agents, find, show, and prompt expose catalog discovery cleanly", ()
   const showFull = execFileSync(process.execPath, [INSTALLER, "show", "full"], {
     encoding: "utf8",
   });
-  assert.equal((showFull.match(/^Use pk-[a-z]+\./gm) || []).length, 10);
+  assert.equal((showFull.match(/^Use pk-[a-z]+\./gm) || []).length, 11);
 
   const promptOut = execFileSync(process.execPath, [INSTALLER, "prompt", "pk-setup"], {
     encoding: "utf8",
@@ -210,7 +218,7 @@ test("add supports --dry-run, --yes, aliases, full kit, shared-dest dedup, and w
     fs.mkdirSync(cwd2, { recursive: true });
     const fullOk = runCli(["add", "full", "--agent", "claude", "--yes"], { cwd: cwd2, env });
     assert.equal(fullOk.status, 0);
-    assert.equal((fullOk.stdout.match(/Copied pk-/g) || []).length, 10);
+    assert.equal((fullOk.stdout.match(/Copied pk-/g) || []).length, 11);
     assert.equal(fs.existsSync(path.join(cwd2, ".claude", "skills", "pk-sync", "SKILL.md")), true);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -309,6 +317,7 @@ test("CLI --help, -h, help, --version, -v, and version work cleanly", () => {
     assert.match(out, /\badd\b/);
     assert.match(out, /\bdoctor\b/);
     assert.match(out, /\bmcp\b/);
+    assert.match(out, /\binternships\b/);
     assert.match(out, /\bportals\b/);
     assert.match(out, /\bvalidate\b/);
   }

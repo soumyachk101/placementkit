@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * [INPUT]: depends on node:path, ../tools/lib/fs-utils, ../tools/{job-key,posting-guard,robots-check,fetch-page,scrape-state,rank-state,salary-lookup,report-data,html-report,search-stats,verify-pdf,verify-layout}; optionally loads ../tools/{portal-manager,email-sync,pipeline-sync}
+ * [INPUT]: depends on node:path, ../tools/lib/fs-utils, ../tools/{job-key,posting-guard,robots-check,fetch-page,scrape-state,rank-state,salary-lookup,report-data,html-report,search-stats,verify-pdf,verify-layout}; optionally loads ../tools/{portal-manager,email-sync,pipeline-sync,internship-guard,ats-search}
  * [OUTPUT]: exports PROTOCOL_VERSIONS, DEFAULT_PROTOCOL_VERSION, SERVER_INFO, createServer, handleMessage, listTools, callTool, startStdio; runs newline-delimited JSON-RPC 2.0 MCP loop on stdio when executed directly
  * [POS]: zero-dependency Model Context Protocol boundary exposing placementkit local tools to AI coding clients over stdin/stdout with diagnostics on stderr only
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -35,7 +35,7 @@ const { analyzeLayout, formatReport: formatLayoutReport, parsePdf } = require(".
 
 const PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const DEFAULT_PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "placementkit", version: "1.0.0" };
+const SERVER_INFO = { name: "placementkit", version: "1.1.0" };
 const MAX_FETCH_CHARS = 200_000;
 const MAX_LINE_BYTES = 10 * 1024 * 1024;
 const GUARD_MODES = new Set(["html", "text", "auto"]);
@@ -580,6 +580,64 @@ function buildOptionalTools() {
         }
       )
     );
+  }
+
+  const internshipGuard = tryLoadOptional("internship-guard.js");
+  if (internshipGuard && typeof internshipGuard.evaluateInternship === "function") {
+    tools.push(defTool(
+      "placementkit_internship_guard",
+      "Parse internship fields, flag student scam/fee red flags, and check profile conflicts.",
+      {
+        posting: { type: "object", description: "Posting fields ({ title, location, description, text, contact_email, employment_type })." },
+        profilePrefs: { type: "object", description: "Optional preference overrides ({ graduationYear, examWindows, minStipend, currency })." },
+      },
+      ["posting"],
+      (args) => {
+        if (!isPlainObject(args.posting)) throw new Error("posting must be an object");
+        if (args.profilePrefs !== undefined && !isPlainObject(args.profilePrefs)) {
+          throw new Error("profilePrefs must be an object");
+        }
+        return internshipGuard.evaluateInternship(args.posting, args.profilePrefs ?? {});
+      }
+    ));
+  }
+  const atsSearch = tryLoadOptional("ats-search.js");
+  if (atsSearch && typeof atsSearch.discoverInternships === "function") {
+    tools.push(defTool(
+      "placementkit_internship_discover",
+      "Discover internships from public Greenhouse/Lever/Ashby boards or Remotive/Arbeitnow feeds with scam checks and dedup.",
+      {
+        root: ROOT_PROP,
+        provider: { type: "string", description: "greenhouse | lever | ashby | remotive | arbeitnow" },
+        slug: { type: "string", description: "Company board slug for ATS providers." },
+        company: { type: "string", description: "Display company name." },
+        query: { type: "string", description: "Keyword filter." },
+        remoteOnly: { type: "boolean", description: "Filter to remote roles only." },
+        paidOnly: { type: "boolean", description: "Filter to paid roles only." },
+        batch: { type: "number", description: "Graduation year filter (e.g. 2027)." },
+        minStipend: { type: "number", description: "Minimum monthly stipend filter." },
+        currency: { type: "string", description: "Currency code (INR, USD, EUR, ...)." },
+        since: { type: "number", description: "Max posting age in days." },
+        store: { type: "boolean", description: "Persist clean new roles into seen-jobs.json." },
+        digest: { type: "boolean", description: "Write job-search/reports/internship-digest.md." },
+      },
+      null,
+      (args) => atsSearch.discoverInternships({
+        root: optionalString(args, "root") ?? process.cwd(),
+        provider: optionalString(args, "provider"),
+        slug: optionalString(args, "slug"),
+        company: optionalString(args, "company"),
+        query: optionalString(args, "query"),
+        remoteOnly: optionalBoolean(args, "remoteOnly"),
+        paidOnly: optionalBoolean(args, "paidOnly"),
+        batch: typeof args.batch === "number" && Number.isInteger(args.batch) ? args.batch : undefined,
+        minStipend: typeof args.minStipend === "number" && Number.isFinite(args.minStipend) ? args.minStipend : undefined,
+        currency: optionalString(args, "currency"),
+        since: typeof args.since === "number" && Number.isFinite(args.since) ? args.since : undefined,
+        store: optionalBoolean(args, "store"),
+        digest: optionalBoolean(args, "digest"),
+      })
+    ));
   }
 
   return tools;

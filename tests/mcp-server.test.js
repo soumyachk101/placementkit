@@ -336,6 +336,24 @@ test("network and PDF tools handle invalid/missing inputs safely without crashin
     dataPath: "/nonexistent/salary-data.json",
   });
   assert.equal(missingSalary.isError, true);
+
+  const tools = listTools().map((tool) => tool.name);
+  assert.ok(tools.includes("placementkit_internship_guard"));
+  assert.ok(tools.includes("placementkit_internship_discover"));
+
+  const guardRes = parseToolPayload(
+    await callTool("placementkit_internship_guard", {
+      posting: {
+        title: "Software Intern",
+        description: "Registration fee of Rs 499 required. Apply via Telegram.",
+      },
+    })
+  );
+  assert.equal(guardRes.verdict, "reject");
+  assert.ok(guardRes.red_flags.some((f) => f.code === "registration_fee"));
+
+  const badGuard = await callTool("placementkit_internship_guard", { posting: "not-an-object" });
+  assert.equal(badGuard.isError, true);
 });
 
 test("createServer handles CRLF framing, blank lines, and trailing message without newline", async () => {
