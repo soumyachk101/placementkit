@@ -2,7 +2,7 @@
   {
     "name": "discover",
     "task": "Find, check, and rank roles that fit your real record.",
-    "skills": ["pk-setup", "pk-scrape", "pk-rank", "pk-safety"]
+    "skills": ["pk-setup", "pk-scrape", "pk-internships", "pk-rank", "pk-safety"]
   },
   {
     "name": "apply",

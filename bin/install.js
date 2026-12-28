@@ -14,11 +14,17 @@ const path = require("node:path");
 const readline = require("node:readline/promises");
 
 const PKG_ROOT = path.join(__dirname, "..");
-const WORKSPACE_FILES = ["profile.md", "applications.md", "applications.csv", "search-queries.md"];
+const WORKSPACE_FILES = ["profile.md", "applications.md", "applications.csv", "search-queries.md", "watchlist.json"];
 const WORKSPACE_DIRS = [
+  "cv", "cover-letters", "templates/cv", "templates/cover-letters",
   "documents/cv", "documents/linkedin", "documents/diplomas", "documents/references",
   "documents/projects", "documents/postings", "documents/applications",
-  "company-research", "upskill", "reports", "portals",
+  "company-research", "upskill", "internships", "email-sync", "reports", "portals",
+];
+const STARTER_DOCS = [
+  ["templates/docs/documents-readme.md", "documents/README.md"],
+  ["templates/docs/cv/main.tex", "cv/main.tex"],
+  ["templates/docs/cover-letter/cover.tex", "cover-letters/cover.tex"],
 ];
 
 let cachedCatalog = null;
@@ -85,11 +91,13 @@ function scaffoldWorkspace(cwd, pkgRoot = PKG_ROOT) {
     }
   }
   for (const rel of WORKSPACE_DIRS) fs.mkdirSync(path.join(work, rel), { recursive: true });
-  const docsReadmeSrc = path.join(pkgRoot, "templates", "docs", "documents-readme.md");
-  const docsReadmeDest = path.join(work, "documents", "README.md");
-  if (fs.existsSync(docsReadmeSrc) && !fs.existsSync(docsReadmeDest)) {
-    fs.copyFileSync(docsReadmeSrc, docsReadmeDest);
-    created.push(docsReadmeDest);
+  for (const [srcRel, destRel] of STARTER_DOCS) {
+    const src = path.join(pkgRoot, srcRel);
+    const dest = path.join(work, destRel);
+    if (fs.existsSync(src) && !fs.existsSync(dest)) {
+      fs.copyFileSync(src, dest);
+      created.push(dest);
+    }
   }
   return created;
 }
@@ -151,7 +159,7 @@ function runDoctor(opts = {}) {
   const workDir = path.join(cwd, "job-search");
   const trackedFiles = [
     "profile.md", "applications.csv", "applications.md",
-    "search-queries.md", "seen-jobs.json", "salary-data.json",
+    "search-queries.md", "watchlist.json", "seen-jobs.json", "salary-data.json",
   ];
   return {
     node: { version: process.version, ok: Number.isFinite(nodeMajor) && nodeMajor >= 18 },
@@ -241,7 +249,7 @@ function resolveSelection(value, catalog) {
 
 function printHelp() {
   console.log([
-    `placementkit v${readPackageVersion(PKG_ROOT)} — 10 modular skills in 3 field kits + full MCP toolkit`,
+    `placementkit v${readPackageVersion(PKG_ROOT)} — 11 modular skills in 3 field kits + full MCP toolkit`,
     "",
     "Usage:",
     "  placementkit                                          Pick a skill or kit interactively (TTY)",
@@ -254,6 +262,7 @@ function printHelp() {
     "  placementkit install [--print-mcp-config]             Install full bundle + tools + MCP into detected agents",
     "  placementkit mcp                                      Start the local stdio MCP server (no stdout banner)",
     "  placementkit doctor                                   Check Node.js, Poppler, TeX, Bun, agents, and job-search/",
+    "  placementkit internships [args...]                    Run tools/ats-search.js CLI (public ATS & feed discovery)",
     "  placementkit portals [args...]                        Run tools/portal-manager.js CLI",
     "  placementkit validate [args...]                       Run tools/validate-pkg.js CLI",
     "  placementkit --help | -h | help                       Show this help",
@@ -535,7 +544,7 @@ async function runPicker(signal) {
   const catalog = loadCatalog();
   console.log(`placementkit v${catalog.version} — Choose a skill or field kit\n`);
   catalog.kits.forEach((kit, i) => console.log(`  ${i + 1}. ${kit.name} — ${kit.task}`));
-  console.log("  full — All 10 modular skills across discover, apply, and track");
+  console.log(`  full — All ${catalog.skills.size} modular skills across discover, apply, and track`);
   console.log("\nType a kit number, kit name, full, or skill name. Type ? to list skills or /word to search.");
 
   await withPrompt(async (rl, innerSignal) => {
@@ -670,6 +679,7 @@ async function main(argv = process.argv.slice(2), signal = new AbortController()
     if (!report.node.ok) process.exitCode = 1;
     return;
   }
+  if (first === "internships") { runDelegatedTool(path.join("tools", "ats-search.js"), rest, "internships"); return; }
   if (first === "portals") { runDelegatedTool(path.join("tools", "portal-manager.js"), rest, "portals"); return; }
   if (first === "validate") { runDelegatedTool(path.join("tools", "validate-pkg.js"), rest, "validate"); return; }
 

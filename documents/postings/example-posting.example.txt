@@ -1,0 +1,11 @@
+Title: Backend Engineering Intern (Example)
+Company: Example Labs
+Location: Remote - India
+Duration: 3 months (May 2026 - July 2026)
+Stipend: INR 30,000/month
+Eligibility: Class of 2027 graduates
+PPO: Pre-placement offer available based on performance
+
+Requirements:
+- Comfortable with Node.js, REST APIs, SQL, and Git.
+- Built at least one deployed project or open-source contribution.

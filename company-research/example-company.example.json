@@ -1,0 +1,23 @@
+{
+  "company": "Example Labs",
+  "fetched_date": "2026-12-28",
+  "sources": {
+    "website": {
+      "url": "https://example.com",
+      "notes": "Product mission, engineering blog highlights, and recent launches verified directly."
+    },
+    "reviews": {
+      "url": "https://example.com/reviews",
+      "notes": "Summary of public team culture and interview process notes."
+    },
+    "linkedin": {
+      "url": "https://example.com/company",
+      "notes": "Approximate engineering headcount and recent team growth."
+    },
+    "media": {
+      "url": "https://example.com/news",
+      "notes": "Recent funding, open-source releases, or product announcements."
+    }
+  },
+  "network_contacts_note": "Optional referral or alumni note (keep private; never auto-scrape profiles)."
+}

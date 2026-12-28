@@ -1,0 +1,206 @@
+%% Master CV Skeleton - [YOUR_NAME]
+%% Copy to job-search/documents/cv/ (or tailor per application) and replace placeholders with verified facts only.
+%%
+%% Recommended compile command: lualatex main.tex
+%% (pdflatex fallback is supported via the \ifpdftex T1 guard below.)
+%% Optional post-compile checks:
+%%   node <skill-dir>/tools/verify-pdf.js main.pdf --ascii-dates
+%%   node <skill-dir>/tools/verify-layout.js main.pdf
+%%
+%% Date rule: write ASCII hyphens inside date ranges (example: 2024-2026 or 2025-Present),
+%% NOT LaTeX en-dashes (--). Unicode dashes break plain-text date checks and some ATS parsers.
+
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+% Keep the candidate name and section titles in moderncv blue (color1).
+% Default banking style copies the pre-scheme accent color before \moderncvcolor
+% runs, so reassigning these color aliases afterward ensures consistent branding.
+% Routing through \namefont works across moderncv 2.3.x and newer releases.
+\renewcommand*{\namefont}{\fontsize{34}{36}\bfseries\upshape}
+\colorlet{firstnamecolor}{color1}
+\colorlet{lastnamecolor}{color1}
+\colorlet{namecolor}{color1}
+\renewcommand*{\sectionstyle}[1]{{\sectionfont\color{color1}#1}}
+
+% Banking with awesome icons maps \labelitemi to a FontAwesome glyph whose PDF
+% ToUnicode entry extracts as emoji U+1F7E4. Replace it with a plain text bullet
+% so ATS text extraction stays clean.
+\renewcommand*{\labelitemi}{\strut\textcolor{color1}{\large\rmfamily\textbullet}}
+
+% moderncv's default \cventry uses \maincolumnwidth, which ignores list indentation
+% and causes overfull right-margin warnings when called inside itemize.
+% Using \linewidth constrains entries to the actual available line width.
+\makeatletter
+\renewcommand*{\cventry}[7][.25em]{%
+  \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}r}%
+    \ifboolexpr{%
+      test {\ifstrempty{#4}}
+      and
+      test {\ifstrempty{#5}}}%
+      {}%
+      {{\bfseries #4} & {\bfseries #5}\\}%
+    {\itshape #3\ifstrempty{#6}{}{, #6}} & {\itshape #2}\\%
+  \end{tabular*}%
+  \ifx&#7&%
+  \else{\\%
+    \begin{minipage}{\linewidth}%
+      \small#7%
+    \end{minipage}}\fi%
+  \par\addvspace{#1}}
+\makeatother
+
+% Under pdflatex, load UTF-8 input and T1 font encoding so accented characters
+% stay composed (single code points rather than combining accents) in the PDF
+% text layer. LuaLaTeX and XeLaTeX handle UTF-8 natively.
+\ifpdftex
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+
+% moderncv configures hyperref inside its own \AtEndPreamble hook, so place
+% \hypersetup in a subsequent \AtEndPreamble block to avoid package clashes
+% on older moderncv releases and keep pdfpagemode=UseNone from being overridden.
+\AtEndPreamble{\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+    pdftitle={[YOUR_NAME] - CV},
+    pdfpagemode=UseNone,
+}}
+\usepackage[scale=0.80]{geometry}
+
+% Personal details (remove any line you do not use; never pass empty \address{}{}{})
+\name{[First]}{[Last]}
+\address{[City, Country]}{}{}
+\phone[mobile]{[+XX XXXXXXXXXX]}
+\email{you@example.com}
+% Print full URLs as visible text so ATS text extraction captures every link.
+% Keep one URL per row so long links never overflow the margins.
+% Remove unused rows together with any trailing \\ on the previous row.
+\extrainfo{\urlstyle{same}\begin{tabular}[t]{@{}c@{}}\href{https://linkedin.com/in/your-handle}{\nolinkurl{https://linkedin.com/in/your-handle}}\\\href{https://github.com/your-handle}{\nolinkurl{https://github.com/your-handle}}\\\href{https://your-portfolio.example}{\nolinkurl{https://your-portfolio.example}}\end{tabular}}
+
+\begin{document}
+
+\makecvtitle
+
+% ============================================================
+%     PROFILE
+% ============================================================
+
+\section{Profile}
+\vspace{1pt}
+\small{[2-4 line summary tailored to the target role. Mention degree/focus, strongest languages or stack, and one concrete thing you built or shipped. Use ASCII hyphens for date ranges such as 2024-2026.]}
+
+% ============================================================
+%     SKILLS
+% ============================================================
+
+\section{Skills}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{Languages}: [e.g., TypeScript, Python, SQL, C++]
+\item \textbf{Frameworks and Libraries}: [e.g., React, Next.js, Node.js, FastAPI]
+\item \textbf{Tools and Platforms}: [e.g., Git, PostgreSQL, Docker, Linux]
+\item \textbf{Foundations}: [e.g., REST APIs, testing, data structures, accessibility]
+\end{itemize}
+
+% ============================================================
+%     PROJECTS
+% ============================================================
+
+\section{Projects}
+\vspace{3pt}
+\begin{itemize}
+
+% Date range note: use ASCII hyphen (2025-2026), not --
+\item{\cventry{2025-2026}{[Project Role or Stack Summary]}{[Project Name]}{[Live or Repo URL]}{}{\vspace{1pt}
+\begin{itemize}
+    \item {[What problem it solves, who uses it, and your specific contribution.]}
+    \item {[Key technical decision and measurable outcome backed by verified numbers.]}
+\end{itemize}}}
+
+\vspace{3pt}
+
+% Date range note: use ASCII hyphen (2024-2025), not --
+\item{\cventry{2024-2025}{[Project Role or Stack Summary]}{[Second Project Name]}{[Live or Repo URL]}{}{\vspace{1pt}
+\begin{itemize}
+    \item {[Core architecture, integration, or merged open-source PR impact.]}
+    \item {[Testing, performance, or reliability result you can explain in an interview.]}
+\end{itemize}}}
+
+\end{itemize}
+
+% ============================================================
+%     EXPERIENCE
+% ============================================================
+
+\section{Experience}
+\vspace{3pt}
+\begin{itemize}
+
+% Date range note: use ASCII hyphen (2025-Present), not --
+\item{\cventry{2025-Present}{[Intern / Research / Freelance Title]}{[Organization]}{[City or Remote]}{}{\vspace{1pt}
+\begin{itemize}
+    \item {[Action + system or scope + verifiable outcome.]}
+    \item {[Collaboration, code review, or delivery result.]}
+\end{itemize}}}
+
+\vspace{3pt}
+
+% Date range note: use ASCII hyphen (2024-2025), not --
+\item{\cventry{2024-2025}{[Earlier Role Title]}{[Organization]}{[City or Remote]}{}{\vspace{1pt}
+\begin{itemize}
+    \item {[Key deliverable or improvement built.]}
+    \item {[Concrete metric or takeaway only if verified in your record.]}
+\end{itemize}}}
+
+\end{itemize}
+
+% ============================================================
+%     EDUCATION
+% ============================================================
+
+\section{Education}
+\vspace{1pt}
+\begin{itemize}
+
+% Date range note: use ASCII hyphen (2023-2027), not --
+\item{\cventry{2023-2027}{[Degree] in [Major]}{[University or College]}{[City, Country]}{}{\vspace{1pt}
+Relevant coursework: [Course 1, Course 2, Course 3]. [Optional: GPA, thesis, or academic focus.]}}
+
+\end{itemize}
+
+% ============================================================
+%     LANGUAGES
+% ============================================================
+
+\section{Languages}
+\vspace{1pt}
+\begin{itemize}
+\item {[Language 1] ([level]), [Language 2] ([level]).}
+\end{itemize}
+
+% ============================================================
+%     AWARDS
+% ============================================================
+
+\section{Awards}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{[Hackathon Win, Scholarship, or Award]} - [Organizer] ([YYYY]). [One-line verified detail.]
+\end{itemize}
+
+% ============================================================
+%     REFERENCES
+% ============================================================
+
+\section{References}
+\vspace{1pt}
+\begin{itemize}
+\item {Available upon request.}
+\end{itemize}
+
+\end{document}

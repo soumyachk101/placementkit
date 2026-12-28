@@ -1,7 +1,7 @@
 {
   "name": "placementkit",
-  "version": "1.0.0",
-  "description": "Placement Kit skill, plugin, and MCP server for students and grads: portal search, portal plugin manager, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, email/pipeline sync guides, .xlsx salary import, and upskill planning. Works with Claude Code, Codex, and OpenCode.",
+  "version": "1.0.1",
+  "description": "Placement Kit skill, plugin, and MCP server for students and grads: internship ATS discovery, scam/fee guard, portal search, portal plugin manager, fit ranking, CV and cover letter tailoring, interview prep, outcome tracking, email/pipeline sync guides, .xlsx salary import, and upskill planning. Works with Claude Code, Codex, and OpenCode.",
   "bin": {
     "placementkit": "bin/install.js"
   },
@@ -35,7 +35,7 @@
   "bugs": {
     "url": "https://github.com/soumyachk101/placementkit/issues"
   },
-  "author": "Soumya Chakraborty",
+  "author": "Soumya Chakraborty <contact@soumyachakraborty.dev>",
   "keywords": [
     "ai-agent",
     "job-search",

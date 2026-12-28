@@ -25,6 +25,7 @@ All user state lives under `job-search/` in the project folder (`--root <workspa
 job-search/
   profile.md                  # Source of truth: stack, proof, auth, languages, targets
   search-queries.md           # Plain-term CLI queries and site: fallback queries
+  watchlist.json              # Optional public ATS board & feed watchlist (disabled by default)
   applications.csv            # Structured tracker (14 columns, canonical statuses)
   applications.md             # Quick markdown summary table (human-readable)
   seen-jobs.json              # Deduplicated scrape/rank history (managed via tools/)
@@ -32,12 +33,14 @@ job-search/
   pipeline-sync-state.json    # External tracker sync metadata (filenames only)
   salary-data.json            # Optional BYO compensation dataset (private)
   portals/<name>/             # Optional local portal CLIs (managed via portal-manager.js)
-  templates/                  # Optional custom CV / cover-letter templates
+  templates/cv/, templates/cover-letters/  # Optional custom CV / cover-letter templates
   company-research/<slug>.json# 30-day cached company research notes
-  reports/                    # Offline HTML dashboards (application-dashboard.html)
+  reports/                    # Offline HTML dashboards & internship-digest.md
   upskill/                    # Saved skill-gap and study-plan reports
-  cv/                         # Tailored CV sources and compiled PDFs
-  cover-letters/              # Tailored cover letter sources and compiled PDFs
+  internships/                # Saved internship search notes or manual snapshots
+  email-sync/                 # Optional exported inbox JSON snapshots for email-sync.js
+  cv/                         # Tailored CV sources (starter main.tex) and compiled PDFs
+  cover-letters/              # Tailored cover letter sources (starter cover.tex) and PDFs
   documents/
     README.md                 # Folder layout and subfolder naming guide
     cv/, linkedin/, diplomas/, references/, projects/, postings/
@@ -63,6 +66,7 @@ Load **only** the reference file needed for the current request:
 |---|---|---|
 | Build, refresh, expand, or reset profile | [references/setup-and-profile.md](references/setup-and-profile.md) | None (read/edit `job-search/` files) |
 | Find postings, configure boards, manage local portal CLIs | [references/portal-search.md](references/portal-search.md) | `job-key.js`, `scrape-state.js`, `portal-manager.js` |
+| Discover public ATS internships, screen scams/fees, check exam/batch fit | [references/internship-finder.md](references/internship-finder.md) | `ats-search.js`, `internship-guard.js`, `scrape-state.js` |
 | Score, triage, and shortlist scraped postings; check gates & deadlines | [references/fit-ranking.md](references/fit-ranking.md) | `rank-state.js`, `posting-guard.js`, `fetch-page.js` |
 | Tailor CV, cover letter, form fields, or register a custom template | [references/cv-and-cover-letter.md](references/cv-and-cover-letter.md) | `verify-pdf.js`, `verify-layout.js`, `posting-guard.js` |
 | Prep for an upcoming interview or run a mock interview | [references/interview-prep.md](references/interview-prep.md) | `posting-guard.js` |
