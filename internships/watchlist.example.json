@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "defaults": {
+    "internOnly": true,
+    "remoteOnly": false,
+    "paidOnly": false,
+    "maxAgeDays": 45
+  },
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "slug": "example-company",
+      "company": "Example Company",
+      "enabled": false
+    },
+    {
+      "provider": "lever",
+      "slug": "example-company",
+      "company": "Example Company",
+      "enabled": false
+    },
+    {
+      "provider": "ashby",
+      "slug": "example-company",
+      "company": "Example Company",
+      "enabled": false
+    }
+  ],
+  "feeds": [
+    {
+      "provider": "remotive",
+      "enabled": false,
+      "query": "intern"
+    },
+    {
+      "provider": "arbeitnow",
+      "enabled": false,
+      "query": "intern"
+    }
+  ]
+}

@@ -62,7 +62,7 @@ job-search/
     applications/               <- archived postings, submitted drafts, prep, outcome.md
 ```
 
-The repository root also includes matching placeholder directories (`cv/main_example.tex`, `cover-letters/cover_example.tex`, `documents/{cv,linkedin,diplomas,references,projects,postings,applications}/`, `company-research/`, `upskill/`, `internships/`, `email-sync/`) with `.gitignore` rules keeping any personal files private.
+The repository root also includes matching starter directories (`cv/`, `cover-letters/`, `documents/{cv,linkedin,diplomas,references,projects,postings,applications}/`, `company-research/`, `upskill/`, `internships/`, `email-sync/`), each documented with a `README.md` and schema-matched `*.example.*` templates while `.gitignore` keeps any real personal files private.
 
 Talk to your agent to start or jump straight into any stage:
 

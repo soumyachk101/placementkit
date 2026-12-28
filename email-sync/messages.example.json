@@ -1,0 +1,16 @@
+[
+  {
+    "id": "msg-001",
+    "from": "Recruiting <hr@example.com>",
+    "subject": "Technical interview invitation - Software Intern",
+    "body": "Thanks for applying. We would like to invite you to a technical interview next week.",
+    "date": "2026-12-20"
+  },
+  {
+    "id": "msg-002",
+    "from": "Talent Team <careers@example.org>",
+    "subject": "We received your application",
+    "body": "Confirming receipt of your application for the Backend Intern role.",
+    "date": "2026-12-21"
+  }
+]
