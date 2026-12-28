@@ -52,6 +52,14 @@
 - Short-term (6-12 months):
 - Longer-term (2-3 years):
 
+## Internship preferences (optional)
+- Graduation year / batch:
+- Exam windows:
+- Preferred duration:
+- Currency:
+- Minimum monthly stipend:
+- PPO preference:
+
 ## Deal-breakers (optional)
 - Hard exclusions (location, schedule, pay, role scope, unpaid work):
 
