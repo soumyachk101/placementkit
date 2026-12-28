@@ -1,14 +1,14 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
-  <img alt="placementkit: local toolkit and MCP server for student internship and job applications" src="./assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.png">
+  <img alt="placementkit: local toolkit and MCP server for student internship and job applications" src="./assets/banner-light.png" width="100%">
 </picture>
 
 <br>
 
-[![npm](https://img.shields.io/npm/v/placementkit?style=flat-square&color=171717&label=npm)](https://www.npmjs.com/package/placementkit)
+[![npm](https://img.shields.io/npm/v/placementkit?style=flat-square&color=18191b&label=npm)](https://www.npmjs.com/package/placementkit)
 [![CI](https://img.shields.io/github/actions/workflow/status/soumyachk101/placementkit/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/soumyachk101/placementkit/actions/workflows/ci.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-c83e2b?style=flat-square)](./LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-ff4a1f?style=flat-square&labelColor=18191b)](./LICENSE)
 
 `placementkit` installs a set of Markdown agent skills, 19 zero-dependency Node.js CLI scripts, and a stdio MCP server into your coding agent so you can manage internships and job applications from one local `job-search/` folder.
 
@@ -61,9 +61,9 @@ Statuses in `job-search/applications.csv` follow one vocabulary:
 ### Scoring rubric
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/rubric-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/rubric-light.svg">
-  <img alt="Fit ranking weights (30% technical, 25% experience, 15% behavioral, 30% career fit) and score bands (0-100)" src="./assets/rubric-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/rubric-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/rubric-light.png">
+  <img alt="Fit ranking weights (30% technical, 25% experience, 15% behavioral, 30% career fit) and score bands (0-100)" src="./assets/rubric-light.png" width="100%">
 </picture>
 
 Hard gates run before scoring: work authorization (country-prefixed), permit hour/date limits, and required job languages. Location runs separately as `PASS`, `FLAG`, or `FAIL`.
