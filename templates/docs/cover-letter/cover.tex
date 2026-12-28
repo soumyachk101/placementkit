@@ -6,11 +6,10 @@
 
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[utf8]{inputenc}
-\ifx\directlua\undefined
-  \ifx\XeTeXversion\undefined
-    \usepackage[T1]{fontenc}
-  \fi
+\usepackage{iftex}
+\ifpdftex
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
 \fi
 \usepackage[margin=0.85in]{geometry}
 \usepackage{xcolor}

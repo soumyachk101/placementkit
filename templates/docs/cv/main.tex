@@ -51,10 +51,13 @@
   \par\addvspace{#1}}
 \makeatother
 
-\usepackage[utf8]{inputenc}
-% Under pdflatex, load T1 font encoding so accented characters stay composed
-% (for example, single code points rather than combining accents) in the PDF text layer.
-\ifpdftex\usepackage[T1]{fontenc}\fi
+% Under pdflatex, load UTF-8 input and T1 font encoding so accented characters
+% stay composed (single code points rather than combining accents) in the PDF
+% text layer. LuaLaTeX and XeLaTeX handle UTF-8 natively.
+\ifpdftex
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
 
 % moderncv configures hyperref inside its own \AtEndPreamble hook, so place
 % \hypersetup in a subsequent \AtEndPreamble block to avoid package clashes
