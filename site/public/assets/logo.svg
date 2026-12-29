@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="placementkit logo">
+  <defs>
+    <clipPath id="r"><rect width="128" height="128" rx="24"/></clipPath>
+    <clipPath id="top"><rect x="0" y="0" width="128" height="74"/></clipPath>
+    <clipPath id="bot"><rect x="0" y="74" width="128" height="54"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect x="0" y="0" width="128" height="74" fill="#18191b"/>
+    <rect x="0" y="74" width="128" height="54" fill="#ff4a1f"/>
+    <g clip-path="url(#top)">
+      <path d="M36 28 H72 C88 28 96 36 96 51 C96 66 88 74 72 74 H54 V102 H36 Z M54 44 V58 H70 C76 58 78 55 78 51 C78 47 76 44 70 44 Z" fill="#eff0f1" fill-rule="evenodd"/>
+    </g>
+    <g clip-path="url(#bot)">
+      <path d="M36 28 H72 C88 28 96 36 96 51 C96 66 88 74 72 74 H54 V102 H36 Z M54 44 V58 H70 C76 58 78 55 78 51 C78 47 76 44 70 44 Z" fill="#18191b" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>
