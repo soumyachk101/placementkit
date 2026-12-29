@@ -273,7 +273,8 @@ export function WorkflowShowcase() {
           </p>
         </div>
 
-        <div className="pk-pipeline-frame" data-ui="true">
+        <div className="pk-stage-backdrop pk-backdrop-workflow">
+          <div className="pk-pipeline-frame" data-ui="true">
           <div className="pk-pipeline-toolbar">
             <div className="pk-pipeline-legend">
               <span>
@@ -403,6 +404,7 @@ export function WorkflowShowcase() {
               ))}
             </ul>
           </div>
+        </div>
         </div>
       </div>
     </section>

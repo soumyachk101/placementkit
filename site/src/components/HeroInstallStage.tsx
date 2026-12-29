@@ -40,7 +40,6 @@ export function HeroInstallStage() {
 
         <Link href="/docs/quickstart" className="pk-hero-docs-link">
           Read docs
-          <span aria-hidden="true">&rarr;</span>
         </Link>
       </div>
 
@@ -52,19 +51,13 @@ export function HeroInstallStage() {
         <CopyButton text={command} label="Copy command" className="pk-hero-copy-btn" />
       </div>
 
-      <div className="pk-hero-terminal-preview" aria-live="polite">
-        <div className="pk-term-line">
-          <span className="pk-term-ok">done</span>
-          <span>Installed 11 modular skills to <code>{active.path}</code></span>
-        </div>
-        <div className="pk-term-line">
-          <span className="pk-term-ok">done</span>
-          <span>Verified safety guards, ATS search, PDF checks, and MCP server</span>
-        </div>
-        <div className="pk-term-line">
-          <span className="pk-term-quiet">note</span>
-          <span>v{PLACEMENTKIT_DATA.version}. Zero runtime dependencies. No account or cloud upload.</span>
-        </div>
+      <div className="pk-hero-stage-foot" aria-live="polite">
+        <span>
+          Installs 11 skills into <code>{active.path}</code>
+        </span>
+        <span className="pk-hero-foot-meta">
+          v{PLACEMENTKIT_DATA.version} · Zero runtime dependencies · Local only
+        </span>
       </div>
     </div>
   );

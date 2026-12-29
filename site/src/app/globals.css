@@ -2941,6 +2941,484 @@ kbd {
   }
 }
 
+/* =========================================================================
+   SCULPTED PHOTOGRAPHIC BACKDROPS & ELEVATED STUDIO CARDS (Anti-Box-Soup)
+   ========================================================================= */
+.pk-hero-stage {
+  max-width: 790px;
+  border-radius: 18px;
+  background-color: rgba(13, 14, 17, 0.78);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 0;
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.pk-hero-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.pk-hero-agent-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: color var(--ease-fast), border-color var(--ease-fast);
+}
+
+.pk-hero-agent-tab[aria-selected='true'] {
+  background-color: transparent;
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pk-hero-cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 22px;
+  border-bottom: 0;
+}
+
+.pk-hero-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 22px 16px;
+  background-color: rgba(255, 255, 255, 0.03);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.pk-hero-stage-foot code {
+  color: var(--ink-soft);
+}
+
+.pk-hero-foot-meta {
+  color: var(--ink-muted);
+}
+
+/* Photographic Backdrop Frames */
+.pk-stage-backdrop {
+  position: relative;
+  border-radius: 24px;
+  padding: clamp(20px, 4.2vw, 58px);
+  overflow: hidden;
+  background-color: #0e1013;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.pk-backdrop-agents {
+  background-image:
+    linear-gradient(135deg, rgba(10, 11, 13, 0.28) 0%, rgba(10, 11, 13, 0.42) 100%),
+    url('/assets/stage-backdrop.jpg');
+  background-position: 50% 44%;
+}
+
+.pk-backdrop-workflow {
+  background-image:
+    linear-gradient(180deg, rgba(9, 10, 12, 0.56) 0%, rgba(9, 10, 12, 0.72) 100%),
+    url('/assets/stage-backdrop.jpg');
+  background-position: 20% 80%;
+  padding: clamp(16px, 3vw, 38px);
+}
+
+.pk-backdrop-mcp {
+  background-image:
+    linear-gradient(145deg, rgba(10, 11, 13, 0.34) 0%, rgba(10, 11, 13, 0.55) 100%),
+    url('/assets/stage-backdrop.jpg');
+  background-position: 82% 50%;
+  padding: clamp(18px, 3vw, 34px);
+}
+
+/* Elevated Crisp Paper Studio Floating Over Obsidian-Copper Glass */
+.pk-floating-studio {
+  position: relative;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  border-radius: 16px;
+  background-color: #f6f6f2;
+  color: #151619;
+  overflow: hidden;
+  box-shadow:
+    0 40px 96px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.pk-studio-rail {
+  background-color: #ecece6;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pk-studio-agent {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #464951;
+  text-align: left;
+  transition: background-color var(--ease-fast), color var(--ease-fast), box-shadow var(--ease-fast), transform 140ms var(--ease-out);
+}
+
+.pk-studio-agent.is-active {
+  background-color: #ffffff;
+  color: #141517;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.pk-studio-agent:active {
+  transform: scale(0.99);
+}
+
+.pk-studio-agent-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: rgba(20, 21, 23, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: #202226;
+  flex-shrink: 0;
+}
+
+.pk-studio-agent.is-active .pk-studio-agent-logo {
+  background-color: var(--accent);
+  color: #141517;
+}
+
+.pk-studio-agent-logo svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+.pk-studio-agent-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pk-studio-agent-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.pk-studio-agent-path {
+  font-size: 0.78rem;
+  color: #5c6069;
+  font-family: var(--font-mono);
+}
+
+.pk-studio-canvas {
+  background-color: #ffffff;
+  padding: clamp(22px, 3.2vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.pk-studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.pk-studio-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pk-studio-head-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background-color: #141517;
+  color: #f6f6f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.pk-studio-head-logo svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.pk-studio-identity strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #141517;
+}
+
+.pk-studio-identity p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: #52565f;
+}
+
+.pk-studio-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: #ecece6;
+}
+
+.pk-studio-tabs button {
+  border: 0;
+  background: transparent;
+  color: #52565f;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--ease-fast), color var(--ease-fast), box-shadow var(--ease-fast);
+}
+
+.pk-studio-tabs button[aria-selected='true'] {
+  background-color: #141517;
+  color: #f6f6f2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.pk-studio-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pk-studio-code {
+  border-radius: 12px;
+  background-color: #101215;
+  color: #f2f2ef;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(16, 18, 21, 0.22);
+}
+
+.pk-studio-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  background-color: rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+  color: #a6aab3;
+}
+
+.pk-studio-code pre {
+  margin: 0;
+  padding: 18px;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #f4f4f1;
+}
+
+.pk-studio-prompt-text {
+  margin: 0;
+  padding: 20px 18px;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: #f4f4f1;
+}
+
+.pk-studio-paths {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pk-studio-paths > div {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: #f2f2ed;
+}
+
+.pk-studio-paths dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5c6069;
+  margin-bottom: 4px;
+}
+
+.pk-studio-paths dd {
+  margin: 0;
+}
+
+.pk-studio-paths code {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #141517;
+  word-break: break-word;
+}
+
+/* Elevated Workflow & MCP Floating Cards */
+.pk-backdrop-workflow .pk-pipeline-frame {
+  background-color: rgba(13, 15, 19, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 0;
+  box-shadow:
+    0 32px 84px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.pk-backdrop-workflow .pk-stage-points li {
+  border: 0;
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+.pk-mcp-floating {
+  border: 0;
+  background-color: rgba(14, 16, 20, 0.93);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+/* Elevated High-Contrast Paper Rubric Graph Card */
+.pk-graph-card {
+  border: 0;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.pk-graph-paper {
+  background-color: #f5f5f1;
+  color: #151619;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.pk-graph-paper .pk-graph-head h3,
+.pk-graph-paper .pk-donut-big,
+.pk-graph-paper .pk-legend-btn strong,
+.pk-graph-paper .pk-score-band strong {
+  color: #141517;
+  fill: #141517;
+}
+
+.pk-graph-paper .pk-donut-sub,
+.pk-graph-paper .pk-legend-note,
+.pk-graph-paper .pk-score-band small {
+  color: #555963;
+  fill: #555963;
+}
+
+.pk-graph-paper .pk-legend-btn {
+  color: #363940;
+}
+
+.pk-graph-paper .pk-legend-btn.is-active {
+  background-color: #ffffff;
+  border-color: transparent;
+  color: #141517;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.pk-graph-paper .pk-donut-svg > circle:first-child {
+  stroke: rgba(20, 21, 23, 0.08);
+}
+
+.pk-graph-paper .pk-donut-seg[stroke='#f2f2ef'] {
+  stroke: #18191d;
+}
+
+.pk-graph-paper .pk-swatch[style*='#f2f2ef'] {
+  background-color: #18191d !important;
+}
+
+.pk-graph-paper .pk-score-band {
+  border: 0;
+  background-color: #e8e8e2;
+}
+
+.pk-graph-paper .pk-score-band span {
+  color: #2f3238;
+}
+
+.pk-graph-paper .pk-score-band.is-accent {
+  background-color: var(--accent);
+}
+
+.pk-graph-paper .pk-score-band.is-accent strong,
+.pk-graph-paper .pk-score-band.is-accent span,
+.pk-graph-paper .pk-score-band.is-accent small {
+  color: #141517;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pk-studio-agent:hover:not(.is-active) {
+    background-color: rgba(20, 21, 23, 0.05);
+    color: #141517;
+  }
+  .pk-studio-tabs button:hover:not([aria-selected='true']) {
+    color: #141517;
+  }
+}
+
+@media (max-width: 960px) {
+  .pk-floating-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pk-studio-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
 @media (max-width: 640px) {
   .pk-docs-mobile-bar {
     flex-wrap: wrap;
@@ -2953,5 +3431,13 @@ kbd {
   }
   .pk-kit-split-bar span {
     width: 100% !important;
+  }
+  .pk-stage-backdrop {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .pk-studio-rail,
+  .pk-studio-paths {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

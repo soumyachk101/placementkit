@@ -179,8 +179,8 @@ export function DataGraphsSection() {
         </div>
 
         <div className="pk-graphs-grid">
-          {/* Graph 1: Interactive 30/25/15/30 Fit Rubric Donut */}
-          <div className="pk-graph-card">
+          {/* Graph 1: Interactive 30/25/15/30 Fit Rubric Donut (elevated contrast card) */}
+          <div className="pk-graph-card pk-graph-paper">
             <div className="pk-graph-head">
               <h3>Weighted fit-ranking rubric</h3>
               <Link href="/docs/fit-ranking" className="pk-graph-link">

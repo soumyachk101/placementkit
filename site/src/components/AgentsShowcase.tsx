@@ -113,7 +113,7 @@ const flagshipSet = new Set<string>(FLAGSHIP_IDS);
 const ecosystemAgents = PLACEMENTKIT_DATA.agents.filter((a) => !flagshipSet.has(a.id));
 
 export function AgentsShowcase() {
-  const [selected, setSelected] = useState<FlagshipId>('claude-code');
+  const [selected, setSelected] = useState<FlagshipId>('antigravity');
   const [codeTab, setCodeTab] = useState<'install' | 'mcp' | 'prompt'>('install');
   const [marqueePaused, setMarqueePaused] = useState<boolean>(false);
 
@@ -136,116 +136,121 @@ export function AgentsShowcase() {
           </p>
         </div>
 
-        <div className="pk-agent-studio">
-          <div className="pk-agent-picker" role="tablist" aria-label="Flagship coding agents">
-            {FLAGSHIP_IDS.map((id) => {
-              const entry = agentMap.get(id)!;
-              const isSelected = selected === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`pk-agent-choice${isSelected ? ' is-active' : ''}`}
-                  onClick={() => setSelected(id)}
-                >
-                  <span className="pk-agent-choice-logo" aria-hidden="true">
-                    <AgentLogo id={id} />
-                  </span>
-                  <span className="pk-agent-choice-copy">
-                    <span className="pk-agent-choice-name">{entry.name}</span>
-                    <span className="pk-agent-choice-path">{entry.projectSkillsDir}</span>
-                  </span>
-                  <span className="pk-agent-choice-arrow" aria-hidden="true">&rarr;</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="pk-agent-ide" data-ui="true">
-            <div className="pk-ide-header">
-              <div className="pk-ide-title">
-                <span className="pk-ide-logo" aria-hidden="true">
-                  <AgentLogo id={selected} />
-                </span>
-                <div>
-                  <strong>{agent.name}</strong>
-                  <span>{meta.tagline}</span>
-                </div>
-              </div>
-              <div className="pk-ide-tabs" role="tablist" aria-label="Snippet view">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={codeTab === 'install'}
-                  onClick={() => setCodeTab('install')}
-                >
-                  Install
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={codeTab === 'mcp'}
-                  onClick={() => setCodeTab('mcp')}
-                >
-                  MCP config
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={codeTab === 'prompt'}
-                  onClick={() => setCodeTab('prompt')}
-                >
-                  First prompt
-                </button>
-              </div>
+        {/* Sculpted Photographic Backdrop Stage + Crisp Floating Light Studio Card */}
+        <div className="pk-stage-backdrop pk-backdrop-agents">
+          <div className="pk-floating-studio" data-ui="true">
+            <div className="pk-studio-rail" role="tablist" aria-label="Flagship coding agents">
+              {FLAGSHIP_IDS.map((id) => {
+                const entry = agentMap.get(id)!;
+                const isSelected = selected === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`pk-studio-agent${isSelected ? ' is-active' : ''}`}
+                    onClick={() => setSelected(id)}
+                  >
+                    <span className="pk-studio-agent-logo" aria-hidden="true">
+                      <AgentLogo id={id} />
+                    </span>
+                    <span className="pk-studio-agent-copy">
+                      <span className="pk-studio-agent-name">{entry.name}</span>
+                      <span className="pk-studio-agent-path">{entry.projectSkillsDir}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="pk-ide-body">
-              {codeTab === 'install' && (
-                <>
-                  <div className="pk-ide-code-head">
-                    <span>Run in your workspace root</span>
-                    <CopyButton text={installCmd} label="Copy command" compact />
+            <div className="pk-studio-canvas">
+              <div className="pk-studio-head">
+                <div className="pk-studio-identity">
+                  <span className="pk-studio-head-logo" aria-hidden="true">
+                    <AgentLogo id={selected} />
+                  </span>
+                  <div>
+                    <strong>{agent.name}</strong>
+                    <p>{meta.tagline}</p>
                   </div>
-                  <pre className="pk-ide-pre">
-                    <code>{installCmd}</code>
-                  </pre>
-                  <div className="pk-ide-paths">
-                    <div>
-                      <span className="pk-ide-path-label">Project directory</span>
-                      <code>{agent.projectSkillsDir}</code>
-                    </div>
-                    <div>
-                      <span className="pk-ide-path-label">Global directory</span>
-                      <code>{agent.globalSkillsDir ?? 'Project-only'}</code>
-                    </div>
-                  </div>
-                </>
-              )}
+                </div>
 
-              {codeTab === 'mcp' && (
-                <>
-                  <div className="pk-ide-code-head">
-                    <span>{meta.configFile}</span>
-                    <CopyButton text={meta.mcpSnippet} label="Copy config" compact />
-                  </div>
-                  <pre className="pk-ide-pre">
-                    <code>{meta.mcpSnippet}</code>
-                  </pre>
-                </>
-              )}
+                <div className="pk-studio-tabs" role="tablist" aria-label="Snippet view">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={codeTab === 'install'}
+                    onClick={() => setCodeTab('install')}
+                  >
+                    Install
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={codeTab === 'mcp'}
+                    onClick={() => setCodeTab('mcp')}
+                  >
+                    MCP config
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={codeTab === 'prompt'}
+                    onClick={() => setCodeTab('prompt')}
+                  >
+                    First prompt
+                  </button>
+                </div>
+              </div>
 
-              {codeTab === 'prompt' && (
-                <>
-                  <div className="pk-ide-code-head">
-                    <span>Paste into {agent.name}</span>
-                    <CopyButton text={meta.starterPrompt} label="Copy prompt" compact />
+              <div className="pk-studio-body">
+                {codeTab === 'install' && (
+                  <>
+                    <div className="pk-studio-code">
+                      <div className="pk-studio-code-bar">
+                        <span>Workspace root</span>
+                        <CopyButton text={installCmd} label="Copy command" compact />
+                      </div>
+                      <pre>
+                        <code>{installCmd}</code>
+                      </pre>
+                    </div>
+                    <dl className="pk-studio-paths">
+                      <div>
+                        <dt>Project folder</dt>
+                        <dd><code>{agent.projectSkillsDir}</code></dd>
+                      </div>
+                      <div>
+                        <dt>Global folder</dt>
+                        <dd><code>{agent.globalSkillsDir ?? 'Project-only'}</code></dd>
+                      </div>
+                    </dl>
+                  </>
+                )}
+
+                {codeTab === 'mcp' && (
+                  <div className="pk-studio-code">
+                    <div className="pk-studio-code-bar">
+                      <span>{meta.configFile}</span>
+                      <CopyButton text={meta.mcpSnippet} label="Copy config" compact />
+                    </div>
+                    <pre>
+                      <code>{meta.mcpSnippet}</code>
+                    </pre>
                   </div>
-                  <p className="pk-ide-prompt">&ldquo;{meta.starterPrompt}&rdquo;</p>
-                </>
-              )}
+                )}
+
+                {codeTab === 'prompt' && (
+                  <div className="pk-studio-code">
+                    <div className="pk-studio-code-bar">
+                      <span>Paste into {agent.name}</span>
+                      <CopyButton text={meta.starterPrompt} label="Copy prompt" compact />
+                    </div>
+                    <p className="pk-studio-prompt-text">&ldquo;{meta.starterPrompt}&rdquo;</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -75,30 +75,32 @@ export function McpPreview() {
         </div>
 
         <div className="pk-mcp-split">
-          <div className="pk-agent-ide" data-ui="true">
-            <div className="pk-ide-header">
-              <div className="pk-ide-tabs" role="tablist" aria-label="MCP client setup">
-                {(Object.keys(CLIENTS) as ClientKey[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={client === key}
-                    onClick={() => setClient(key)}
-                  >
-                    {CLIENTS[key].label}
-                  </button>
-                ))}
+          <div className="pk-stage-backdrop pk-backdrop-mcp">
+            <div className="pk-agent-ide pk-mcp-floating" data-ui="true">
+              <div className="pk-ide-header">
+                <div className="pk-ide-tabs" role="tablist" aria-label="MCP client setup">
+                  {(Object.keys(CLIENTS) as ClientKey[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={client === key}
+                      onClick={() => setClient(key)}
+                    >
+                      {CLIENTS[key].label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <CopyButton text={CLIENTS[client].code} label="Copy config" compact />
-            </div>
-            <div className="pk-ide-body">
-              <div className="pk-ide-code-head">
-                <span>{CLIENTS[client].hint}</span>
+              <div className="pk-ide-body">
+                <div className="pk-ide-code-head">
+                  <span>{CLIENTS[client].hint}</span>
+                  <CopyButton text={CLIENTS[client].code} label="Copy config" compact />
+                </div>
+                <pre className="pk-ide-pre">
+                  <code>{CLIENTS[client].code}</code>
+                </pre>
               </div>
-              <pre className="pk-ide-pre">
-                <code>{CLIENTS[client].code}</code>
-              </pre>
             </div>
           </div>
 
