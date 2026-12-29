@@ -49,6 +49,8 @@ export function AgentLogo({ id, className }: { id: string; className?: string })
       fill="currentColor"
       fillRule={icon.evenodd ? "evenodd" : undefined}
       aria-hidden="true"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: "block", flexShrink: 0 }}
       dangerouslySetInnerHTML={{ __html: icon.paths }}
     />
   );

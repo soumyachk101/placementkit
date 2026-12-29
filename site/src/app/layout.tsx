@@ -39,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${geistMono.variable}`}> {/* taste-skill-ignore: literal code/pre only */}
+    <html lang="en" className={`${schibsted.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   );
